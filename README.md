@@ -15,15 +15,15 @@ i zawodników bez przekopywania się przez tabele statystyk.
 ## Realizacja wymagań
 | Wymaganie | Gdzie w aplikacji | Pliki | Technologie |
 |-----------|-------------------|-------|-------------|
-| W1 Animacje CSS | _w realizacji_ | `css/animacje.css` | transition, transform 2D/3D, @keyframes, prefers-reduced-motion |
-| W2 SVG | _w realizacji_ | `svg/`, `js/infografika.js` | SVG inline, stroke-dashoffset, `<symbol>`/`<use>` |
-| W3 Wizualizacja danych | sekcje „Wyścig sezonu” i „Zawodnicy” | `js/wykresy.js`, `data/` | D3.js v7, `.join()`, `transition()` |
-| W4 Canvas | sekcja „Mapa rzutów” | `js/scena.js` | Canvas 2D, requestAnimationFrame |
-| W5 Multimedia | sekcja „Mecz 3×3” | `js/odtwarzacz.js`, `media/` | HTMLMediaElement, WebVTT, TextTrack |
-| W6 Galeria | sekcja „Galeria” | `js/galeria.js`, `css/galeria.css` | `<dialog>`, Pointer Events, View Transitions API |
-| W7 Responsywność i dostępność | cała aplikacja | `css/style.css` | mobile-first, ARIA, :focus-visible |
-| W8 Jakość kodu | repozytorium | – | moduły ES, osobne pliki na moduły |
-| W9 Wdrożenie | GitHub Pages | – | – |
+| W1 Animacje CSS | karty liderów i ticker (Start), karty zawodników 3D, wejście sekcji przy przewijaniu, przejścia w galerii | `css/animacje.css`, `css/karty.css`, `js/karty.js`, `js/main.js` | transition, transform 2D i 3D (perspective, rotateY, backface-visibility), @keyframes, IntersectionObserver, prefers-reduced-motion + przełącznik „Ogranicz animacje” |
+| W2 SVG | logo w nagłówku, ikony przycisków, infografika „pierścień bilansu” | `svg/logo.svg`, `svg/ikony.svg`, `js/infografika.js`, `css/grafika.css` | SVG inline, pathLength + stroke-dashoffset, `<symbol>`/`<use>`, łuki ze stroke-dasharray |
+| W3 Wizualizacja danych | sekcje „Wyścig sezonu” i „Zawodnicy” | `js/wykresy.js`, `js/dane.js`, `data/` | D3.js v7: skale, osie, `d3.line`, `.join()` (enter/update/exit), `transition()`, dymki, obsługa klawiaturą, tabele alternatywne |
+| W4 Canvas | sekcja „Mapa rzutów” | `js/scena.js`, `css/scena.css` | Canvas 2D, devicePixelRatio, setTransform, requestAnimationFrame, hit-test stref, heatmapa, leniwe wczytanie danych |
+| W5 Multimedia | sekcja „Mecz 3×3” | `js/odtwarzacz.js`, `css/odtwarzacz.css`, `media/` | HTMLMediaElement z własnym sterowaniem, WebVTT (napisy, rozdziały, metadane), `cuechange`, Fullscreen API |
+| W6 Galeria | sekcja „Galeria” | `js/galeria.js`, `css/galeria.css` | `<dialog>`, klawiatura, Pointer Events (gest przesunięcia), View Transitions API z zapasową animacją @keyframes, WebP + `loading="lazy"` |
+| W7 Responsywność i dostępność | cała aplikacja | `css/style.css` i style modułów | mobile-first, `clamp()`, przyklejony nagłówek od 1024 px, link „Pomiń do treści”, `aria-current`, motyw jasny/ciemny, `:focus-visible`, `aria-live`, kontrast ≥ 4,5:1, ograniczenie ruchu |
+| W8 Jakość kodu | repozytorium | `js/config.js`, `js/dane.js` | moduły ES (osobny plik na moduł), wspólna konfiguracja i dane, `CustomEvent` zamiast zależności między modułami, komentarze, Conventional Commits |
+| W9 Wdrożenie | GitHub Pages | `.nojekyll` | ścieżki względne, wersja do oceny oznaczona tagiem `v1.0` |
 
 ## Struktura plików
 Struktura zgodna z zalecaną w instrukcji, z dwiema świadomymi zmianami:
@@ -66,15 +66,42 @@ node scripts/pobierz-rzuty.mjs
 ```
 
 ## Podział pracy
-- **Łukasz Gębski** – struktura HTML, animacje CSS, galeria, dostępność (W1, W6, W7)
-- **Artur …** – dane NBA, wykresy D3, grafika SVG (W2, W3)
-- **Czarek …** – Canvas (mapa rzutów), film i odtwarzacz, wdrożenie (W4, W5, W9)
+- **Łukasz Gębski** – struktura HTML, animacje CSS i karty 3D, galeria, responsywność i dostępność (W1, W6, W7)
+- **Artur Sadkowski** – dane NBA, wykresy D3, grafika SVG (W2, W3)
+- **Cezary Strzelczyk** – Canvas (mapa rzutów), film i odtwarzacz, wdrożenie (W4, W5, W9)
+
+Każdy commitował swoją część ze swojego konta; historię widać w `git log` i na GitHubie.
 
 ## Wykorzystanie narzędzi AI
-_(uzupełnimy)_
+W projekcie korzystaliśmy z asystenta AI **Claude** (Anthropic, przez Claude Code):
+- **Plan i organizacja:** podział wymagań W1–W9 między nas, harmonogram i kolejność commitów.
+- **Kod:** kod kolejnych kroków powstawał z pomocą AI, razem z opisem działania, pytaniami kontrolnymi
+  i propozycjami „zmian na żywo”. Łukasz pracował z Claude Code bezpośrednio w repozytorium: AI wprowadzało zmiany,
+  a Łukasz je sprawdzał i zatwierdzał. Artur i Cezary dostawali instrukcje krok po kroku, wprowadzali zmiany
+  w swoich plikach sami, sprawdzali je w przeglądarce i commitowali ze swojego konta.
+- **Testy i poprawki:** AI pomagało sprawdzać stronę w przeglądarce (konsola, szerokości od 360 do 1920 px,
+  kontrast, obsługa klawiaturą) i wskazywało błędy, które potem poprawialiśmy.
+- **Treści do filmu:** wersje robocze napisów, rozdziałów i ścieżki akcji (`media/*.vtt`) powstały z pomocą AI
+  na podstawie klatek filmu; sprawdziliśmy je, oglądając film.
+- **Dokumentacja:** README powstało z pomocą AI; przeczytaliśmy je i poprawiliśmy.
+
+Bez AI: **dane** pochodzą z NBA.com/stats (pobrane naszymi skryptami, liczby nie są generowane),
+a **zdjęcia i film** to prawdziwe materiały z Wikimedia Commons na wolnych licencjach (nie są generowane przez AI).
+Za cały kod odpowiadamy sami: każdy umie wyjaśnić i zmienić swoją część.
 
 ## Wyniki Lighthouse
 Performance: .. | Accessibility: .. | Best Practices: .. | SEO: ..
 
 ## Znane ograniczenia i dalszy rozwój
-_(uzupełnimy)_
+**Ograniczenia**
+- Dane to stan na 24.11.2026 (`data/meta.json`). Strona nie pobiera ich na żywo, bo API NBA nie pozwala na to
+  przeglądarce (CORS); aktualizacja = ponowne uruchomienie skryptów z `scripts/`.
+- Ranking, karty i mapa rzutów obejmują 20 najlepszych strzelców sezonu, a nie wszystkich zawodników.
+- Film to montaż turnieju 3×3 z kilku meczów, dlatego tablica nad filmem pokazuje liczbę rzutów i ujęcie kamery,
+  a nie wynik jednego meczu. Napisy są tylko po polsku.
+- W przeglądarkach bez View Transitions API galeria używa zwykłej animacji @keyframes (efekt podobny, prostszy).
+
+**Dalszy rozwój**
+- Automatyczna aktualizacja danych (GitHub Actions uruchamiające skrypty raz dziennie).
+- Porównanie dwóch zawodników na jednym wykresie i mapa rzutów dla dowolnego zawodnika.
+- Napisy w języku angielskim i tryb offline (Service Worker).
