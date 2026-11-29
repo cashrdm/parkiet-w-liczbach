@@ -41,7 +41,12 @@ if (odtwarzacz) {
   }
 
   przyciskPlay.addEventListener('click', przelaczOdtwarzanie);
-  wideo.addEventListener('click', przelaczOdtwarzanie); // kliknięcie w obraz też działa
+  // Kliknięcie w obraz też działa. Fokus przenosimy na przycisk Play – dzięki temu po kliknięciu
+  // w film od razu działają skróty klawiszowe (bez tego fokus zostałby poza odtwarzaczem).
+  wideo.addEventListener('click', () => {
+    przelaczOdtwarzanie();
+    przyciskPlay.focus({ preventScroll: true });
+  });
   wideo.addEventListener('play', pokazStanOdtwarzania);
   wideo.addEventListener('pause', pokazStanOdtwarzania);
   wideo.addEventListener('ended', pokazStanOdtwarzania);
@@ -110,13 +115,24 @@ if (odtwarzacz) {
 
   // ---------- Skróty klawiszowe ----------
   // Działają, gdy fokus jest gdzieś w odtwarzaczu (nie przechwytujemy klawiszy całej strony).
+
+  /** Przewija film o podaną liczbę sekund (ujemna = wstecz), bez wychodzenia poza początek i koniec. */
+  function przewin(sekundy) {
+    wideo.currentTime = Math.min(Math.max(wideo.currentTime + sekundy, 0), wideo.duration || 0);
+    pokazPostep();
+  }
+
   odtwarzacz.addEventListener('keydown', (e) => {
-    const naKontrolce = ['BUTTON', 'INPUT', 'SELECT'].includes(e.target.tagName);
+    const naPrzycisku = e.target.tagName === 'BUTTON';
+    // Suwak głośności i lista prędkości mają własne, potrzebne działanie strzałek – tam ich nie przejmujemy.
+    // Na przyciskach i na pasku postępu strzałki przewijają film o 5 s
+    // (sam suwak postępu przesunąłby się tylko o swój krok, czyli 0,1 s).
+    const wlasneStrzalki = e.target === glosnosc || e.target === predkosc;
     const klawisz = e.key.toLowerCase();
 
-    if (klawisz === 'k' || (e.key === ' ' && !naKontrolce)) przelaczOdtwarzanie();      // Spacja na przycisku „kliknie” go sama
-    else if (e.key === 'ArrowLeft' && !naKontrolce) wideo.currentTime = Math.max(0, wideo.currentTime - 5);
-    else if (e.key === 'ArrowRight' && !naKontrolce) wideo.currentTime = Math.min(wideo.duration, wideo.currentTime + 5);
+    if (klawisz === 'k' || (e.key === ' ' && !naPrzycisku && e.target !== predkosc)) przelaczOdtwarzanie(); // Spacja na przycisku „kliknie” go sama
+    else if (e.key === 'ArrowLeft' && !wlasneStrzalki) przewin(-5);
+    else if (e.key === 'ArrowRight' && !wlasneStrzalki) przewin(5);
     else if (klawisz === 'm') wideo.muted = !wideo.muted;
     else if (klawisz === 'f') przelaczPelnyEkran();
     else return; // inny klawisz – zostawiamy przeglądarce
