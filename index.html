@@ -33,8 +33,7 @@
 
   <!-- Skrypty: moduły ES są domyślnie odroczone (jak defer), więc nie blokują wczytywania strony.
        Każdy moduł ładujemy osobno – błąd w jednym nie wyłącza pozostałych. -->
-
-    <!-- D3.js v7 (licencja ISC) – zwykły skrypt z defer, wykona się przed modułami, które są niżej -->
+  <!-- D3.js v7 (licencja ISC) – zwykły skrypt z defer, wykona się przed modułami, które są niżej -->
   <script src="./js/vendor/d3.v7.min.js" defer></script>
   <script type="module" src="./js/main.js"></script>
   <script type="module" src="./js/galeria.js"></script>
@@ -48,7 +47,7 @@
   <a class="pomin" href="#tresc">Pomiń do treści</a>
 
   <header class="naglowek">
-<!-- Logo prowadzi na początek strony. SVG jest wpisane bezpośrednio w HTML (inline),
+    <!-- Logo prowadzi na początek strony. SVG jest wpisane bezpośrednio w HTML (inline),
          dzięki temu CSS może animować jego linie. aria-hidden: nazwę podaje tekst obok. -->
     <a class="logo" href="#start">
       <svg class="logo-znak" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -100,8 +99,9 @@
         </div>
       </div>
     </section>
-
-   <section id="sezon" class="sekcja" aria-labelledby="sezon-tytul">
+    
+    <!-- SEZON · W3 wykres 1 · odpowiada: Artur -->
+    <section id="sezon" class="sekcja" aria-labelledby="sezon-tytul">
       <h2 id="sezon-tytul">Wyścig sezonu</h2>
       <p>Jak zmieniał się bilans zwycięstw drużyn w trakcie sezonu. Wybierz drużyny i okres, który chcesz porównać.</p>
 

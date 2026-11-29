@@ -1,3 +1,4 @@
+// W3 – wizualizacja danych (D3.js v7) · odpowiada: Artur
 // Wykres 1 „Wyścig sezonu”: liczba zwycięstw drużyn narastająco, mecz po meczu.
 // Etap 2: wybór drużyn (szybkie zestawy + lista), zakres dat (dwa suwaki), animowane przejścia osi i linii.
 // D3 jest wczytane w <head> zwykłym skryptem (js/vendor/d3.v7.min.js), więc jest dostępne jako globalne `d3`.
@@ -79,6 +80,9 @@ async function wykresSezonu() {
   // Ta sama funkcja rysuje wykres pierwszy raz i aktualizuje go po każdej zmianie (rozmiar, drużyny, daty).
   function rysuj({ animuj = true } = {}) {
     const szer = obszar.clientWidth;
+    // Kontener bez szerokości (np. strona w ukrytej karcie albo sekcja jeszcze niewidoczna) – nie rysujemy,
+    // bo wymiary wyszłyby ujemne (błąd SVG). ResizeObserver wywoła rysuj() ponownie, gdy szerokość się pojawi.
+    if (szer < 200) return;
     const wys = Math.round(Math.min(440, Math.max(300, szer * 0.6)));
     ostatniaSzerokosc = szer;
     const czas = animuj ? czasAnimacji() : 0; // 0 ms przy prefers-reduced-motion
