@@ -1,6 +1,7 @@
 // W5 – multimedia: własny odtwarzacz wideo · odpowiada: Czarek
 // Etap 1: sterowanie – odtwórz/wstrzymaj, pasek postępu, czas, głośność, wyciszenie, prędkość, pełny ekran, skróty klawiszowe.
 // Etap 2: napisy i rozdziały z plików WebVTT (TextTrack API).
+// Etap 3: tablica akcji zsynchronizowana z czasem filmu (ścieżka metadanych + zdarzenie cuechange).
 // Używamy wyłącznie API elementu <video> (HTMLMediaElement) – bez bibliotek.
 
 const odtwarzacz = document.querySelector('.odtwarzacz');
@@ -177,6 +178,42 @@ if (odtwarzacz) {
     else elementRozdzialow.addEventListener('load', zbudujRozdzialy);
     // cuechange: zmieniły się aktywne cue (film wszedł w nowy rozdział)
     rozdzialy.addEventListener('cuechange', pokazBiezacyRozdzial);
+  }
+
+  // ---------- Tablica akcji (WebVTT, kind="metadata") ----------
+  // Ścieżka metadanych nie wyświetla się na filmie. Każdy jej cue zawiera JSON, np. {"rzuty": 3, "ujecie": "z boku boiska"}.
+  // Gdy film wchodzi w nowy cue (także po przewinięciu wstecz), przeglądarka wysyła cuechange – wtedy odświeżamy tablicę.
+  const akcje = [...wideo.textTracks].find((t) => t.kind === 'metadata');
+  const polaTablicy = odtwarzacz.querySelectorAll('.tablica [data-pole]');
+  const ogloszenie = odtwarzacz.querySelector('.tylko-czytnik[aria-live]');
+
+  function pokazTablice() {
+    const cue = [...akcje.activeCues].at(-1); // na styku dwóch cue – ten późniejszy
+    if (!cue) return; // przerwa między cue – zostawiamy ostatni stan
+    let dane;
+    try {
+      dane = JSON.parse(cue.text);
+    } catch {
+      console.error('Błędny JSON w akcje.vtt:', cue.text);
+      return;
+    }
+    polaTablicy.forEach((pole) => {
+      const nowa = String(dane[pole.dataset.pole] ?? '');
+      if (pole.textContent === nowa) return;
+      const bylo = Number(pole.textContent);
+      pole.textContent = nowa;
+      // animacja zmienionego pola: zdejmujemy klasę, wymuszamy przeliczenie stylów (offsetWidth) i dodajemy ponownie
+      pole.classList.remove('tablica-zmiana');
+      void pole.offsetWidth;
+      pole.classList.add('tablica-zmiana');
+      // nowy rzut (licznik wzrósł podczas oglądania) – krótki komunikat dla czytnika ekranu
+      if (pole.dataset.pole === 'rzuty' && Number(nowa) > bylo) ogloszenie.textContent = `Rzut numer ${nowa}`;
+    });
+  }
+
+  if (akcje) {
+    akcje.mode = 'hidden'; // wczytaj cue i wysyłaj cuechange, ale niczego nie wyświetlaj
+    akcje.addEventListener('cuechange', pokazTablice);
   }
 
   // ---------- Skróty klawiszowe ----------

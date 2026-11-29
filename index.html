@@ -265,6 +265,15 @@
       <p>Fragment turnieju koszykówki 3×3 (ČBF 3x3 Tour, Ústí nad Labem, 2013) we własnym odtwarzaczu.</p>
 
       <figure class="odtwarzacz">
+        <!-- Tablica akcji: wartości zmienia skrypt w rytm filmu (ścieżka metadanych akcje.vtt).
+             Film to montaż kilku meczów, dlatego pokazujemy rzuty widoczne w kadrze i bieżące ujęcie, a nie wynik meczu. -->
+        <div class="tablica">
+          <span class="tablica-etykieta">Rzuty w kadrze</span>
+          <span class="tablica-liczba" data-pole="rzuty">0</span>
+          <span class="tablica-ujecie">Kamera: <span data-pole="ujecie">zza łuku</span></span>
+        </div>
+        <!-- Dla czytnika ekranu ogłaszamy tylko nowy rzut (zmiana kamery co kilka sekund byłaby męcząca) -->
+        <p class="tylko-czytnik" aria-live="polite"></p>
         <div class="odtwarzacz-ekran">
           <!-- Atrybut controls jest tylko na wypadek braku JavaScriptu: skrypt go usuwa i pokazuje nasz pasek.
                preload="metadata": na starcie przeglądarka pobiera tylko długość i wymiary, nie cały film. -->
@@ -274,6 +283,7 @@
             <!-- Ścieżki tekstowe WebVTT: napisy (włączane przyciskiem CC) i rozdziały (lista pod filmem) -->
             <track kind="subtitles" srclang="pl" label="Polski" src="./media/napisy-pl.vtt">
             <track kind="chapters" srclang="pl" label="Rozdziały" src="./media/rozdzialy.vtt">
+            <track kind="metadata" src="./media/akcje.vtt">
             <p>Twoja przeglądarka nie odtworzy tego filmu. <a href="./media/mecz-3x3.webm">Pobierz plik WebM</a>.</p>
           </video>
         </div>

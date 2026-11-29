@@ -1,0 +1,118 @@
+WEBVTT
+
+NOTE
+  Ścieżka metadanych (kind="metadata") dla tablicy nad filmem. Przeglądarka jej nie wyświetla, skrypt czyta JSON z cue:
+    rzuty  – ile rzutów (piłka w powietrzu nad koszem) pokazał film do tej chwili,
+    ujecie – z której kamery jest bieżące ujęcie (film to montaż z kilku kamer i boisk turnieju).
+  Wersja robocza z analizy klatek filmu (z pomocą AI), sprawdzona przez Czarka.
+
+00:00.000 --> 00:10.500
+{"rzuty": 0, "ujecie": "zza łuku"}
+
+00:10.500 --> 00:13.000
+{"rzuty": 1, "ujecie": "zza łuku"}
+
+00:13.000 --> 00:21.000
+{"rzuty": 1, "ujecie": "z boku boiska"}
+
+00:21.000 --> 00:22.000
+{"rzuty": 1, "ujecie": "zza łuku"}
+
+00:22.000 --> 00:26.000
+{"rzuty": 2, "ujecie": "zza łuku"}
+
+00:26.000 --> 00:30.000
+{"rzuty": 2, "ujecie": "z boku boiska"}
+
+00:30.000 --> 00:36.000
+{"rzuty": 2, "ujecie": "z narożnika"}
+
+00:36.000 --> 00:39.000
+{"rzuty": 2, "ujecie": "zza łuku"}
+
+00:39.000 --> 00:42.000
+{"rzuty": 2, "ujecie": "z boku boiska"}
+
+00:42.000 --> 00:44.000
+{"rzuty": 2, "ujecie": "zza łuku"}
+
+00:44.000 --> 00:54.000
+{"rzuty": 2, "ujecie": "z boku boiska"}
+
+00:54.000 --> 00:58.500
+{"rzuty": 2, "ujecie": "zza kibiców"}
+
+00:58.500 --> 00:59.500
+{"rzuty": 2, "ujecie": "z boku boiska"}
+
+00:59.500 --> 01:15.000
+{"rzuty": 3, "ujecie": "z boku boiska"}
+
+01:15.000 --> 01:19.000
+{"rzuty": 3, "ujecie": "zza łuku"}
+
+01:19.000 --> 01:22.000
+{"rzuty": 3, "ujecie": "zbliżenie"}
+
+01:22.000 --> 01:27.000
+{"rzuty": 3, "ujecie": "z boku boiska"}
+
+01:27.000 --> 01:30.000
+{"rzuty": 3, "ujecie": "zza łuku"}
+
+01:30.000 --> 01:30.500
+{"rzuty": 3, "ujecie": "z boku boiska"}
+
+01:30.500 --> 01:35.000
+{"rzuty": 4, "ujecie": "z boku boiska"}
+
+01:35.000 --> 01:40.000
+{"rzuty": 4, "ujecie": "z narożnika"}
+
+01:40.000 --> 01:47.000
+{"rzuty": 4, "ujecie": "z boku boiska"}
+
+01:47.000 --> 01:54.000
+{"rzuty": 4, "ujecie": "zza łuku"}
+
+01:54.000 --> 01:58.000
+{"rzuty": 4, "ujecie": "zza kibiców"}
+
+01:58.000 --> 02:01.500
+{"rzuty": 4, "ujecie": "z boku boiska"}
+
+02:01.500 --> 02:02.000
+{"rzuty": 4, "ujecie": "zza łuku"}
+
+02:02.000 --> 02:06.000
+{"rzuty": 5, "ujecie": "zza łuku"}
+
+02:06.000 --> 02:11.000
+{"rzuty": 5, "ujecie": "z boku boiska"}
+
+02:11.000 --> 02:11.500
+{"rzuty": 5, "ujecie": "zza łuku"}
+
+02:11.500 --> 02:13.500
+{"rzuty": 6, "ujecie": "zza łuku"}
+
+02:13.500 --> 02:17.000
+{"rzuty": 6, "ujecie": "z boku boiska"}
+
+02:17.000 --> 02:23.000
+{"rzuty": 6, "ujecie": "zza łuku"}
+
+02:23.000 --> 02:27.000
+{"rzuty": 6, "ujecie": "z boku boiska"}
+
+02:27.000 --> 02:31.000
+{"rzuty": 6, "ujecie": "z narożnika"}
+
+02:31.000 --> 02:31.500
+{"rzuty": 6, "ujecie": "zza łuku"}
+
+02:31.500 --> 02:34.500
+{"rzuty": 7, "ujecie": "zza łuku"}
+
+02:34.500 --> 02:36.500
+{"rzuty": 8, "ujecie": "zza łuku"}

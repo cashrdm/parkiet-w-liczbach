@@ -191,3 +191,61 @@
   background: var(--kolor-tlo-pole);
   font-weight: 700;
 }
+
+/* ---------- Tablica akcji (etap 3) ---------- */
+.tablica {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--odstep-xs) var(--odstep-m);
+  padding: var(--odstep-s) var(--odstep-m);
+  border-radius: var(--zaokraglenie) var(--zaokraglenie) 0 0;
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+.tablica-etykieta {
+  font-size: var(--rozmiar-maly);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.tablica-liczba {
+  display: inline-block;
+  min-width: 2ch;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #fdba74;                       /* jasny pomarańcz – kontrast 10:1 na czarnym */
+}
+
+.tablica-ujecie {
+  margin-left: auto;                    /* ujęcie przy prawej krawędzi tablicy */
+  font-size: var(--rozmiar-maly);
+  color: #d4d4d4;                       /* 13:1 na czarnym */
+}
+
+.tablica-ujecie [data-pole] {
+  display: inline-block;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Ekran filmu przylega do tablicy – zaokrąglenia tylko na górze tablicy */
+.tablica ~ .odtwarzacz-ekran {
+  border-radius: 0;
+}
+
+/* Zmienione pole „podskakuje” (licznik) albo wsuwa się (nazwa ujęcia) */
+@keyframes zmiana-pola {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tablica-zmiana {
+    animation: zmiana-pola 0.5s ease-out;
+  }
+}
