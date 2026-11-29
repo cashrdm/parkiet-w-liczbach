@@ -98,6 +98,38 @@
           <div class="ticker-tasma"></div>
         </div>
       </div>
+            <!-- INFOGRAFIKA · W2 SVG · odpowiada: Artur -->
+      <figure class="infografika">
+        <svg class="pierscien" viewBox="0 0 200 200" role="img" aria-labelledby="pierscien-tytul pierscien-opis">
+          <title id="pierscien-tytul">Bilans drużyny w sezonie</title>
+          <desc id="pierscien-opis">Wczytywanie danych…</desc>
+          <!-- Trzy pierścienie: tor (szary, 100%) + łuk (kolor, procent zwycięstw).
+               pathLength="100": obwód każdego okręgu liczymy jako 100 jednostek.
+               rotate(-90): łuk zaczyna się na górze, a nie po prawej stronie. -->
+          <g transform="rotate(-90 100 100)">
+            <circle class="tor" cx="100" cy="100" r="86" pathLength="100"/>
+            <circle class="luk luk-sezon" cx="100" cy="100" r="86" pathLength="100" stroke-dasharray="0 100"/>
+            <circle class="tor" cx="100" cy="100" r="70" pathLength="100"/>
+            <circle class="luk luk-dom" cx="100" cy="100" r="70" pathLength="100" stroke-dasharray="0 100"/>
+            <circle class="tor" cx="100" cy="100" r="54" pathLength="100"/>
+            <circle class="luk luk-wyjazd" cx="100" cy="100" r="54" pathLength="100" stroke-dasharray="0 100"/>
+          </g>
+          <text class="pierscien-bilans" x="100" y="102" text-anchor="middle"></text>
+          <text class="pierscien-procent" x="100" y="122" text-anchor="middle"></text>
+        </svg>
+        <figcaption>
+          <label class="infografika-wybor">
+            Drużyna
+            <select id="infografika-druzyna"></select>
+          </label>
+          <ul class="pierscien-legenda">
+            <li><span class="znacznik znacznik-sezon" aria-hidden="true"></span> Cały sezon: <span class="legenda-sezon"></span></li>
+            <li><span class="znacznik znacznik-dom" aria-hidden="true"></span> U siebie: <span class="legenda-dom"></span></li>
+            <li><span class="znacznik znacznik-wyjazd" aria-hidden="true"></span> Na wyjeździe: <span class="legenda-wyjazd"></span></li>
+          </ul>
+          <p class="pierscien-zrodlo">Długość łuku = procent zwycięstw. Źródło: NBA.com/stats.</p>
+        </figcaption>
+      </figure>
     </section>
 
     <!-- SEZON · W3 wykres 1 · odpowiada: Artur -->
