@@ -176,3 +176,65 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---------- Wykres 2: ranking zawodników ---------- */
+/* Sterowanie w jednym wierszu (od tabletu): lista statystyk + pozycje */
+.wykres-sterowanie--wiersz {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 48rem) {
+  .wykres-sterowanie--wiersz {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+  }
+}
+
+.wykres-metryka {
+  display: grid;
+  gap: var(--odstep-xs);
+  font-weight: 700;
+}
+
+.wykres-metryka select {
+  min-height: 2.75rem;
+  padding: 0 var(--odstep-s);
+  font-weight: 400;
+}
+
+.wykres-pozycje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--odstep-m);
+}
+
+.wykres-pozycje label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.slupek {
+  cursor: pointer;
+}
+
+.slupek rect {
+  transition: fill 0.2s;
+}
+
+.slupek:hover rect {
+  fill-opacity: 0.8;
+}
+
+.slupek-nazwa {
+  text-anchor: end;                     /* nazwisko wyrównane do prawej, tuż przed słupkiem */
+  fill: #1a1a1a;
+}
+
+.slupek-wartosc {
+  font-weight: 700;
+  fill: #1a1a1a;
+  font-variant-numeric: tabular-nums;
+}

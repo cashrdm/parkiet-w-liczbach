@@ -1,9 +1,10 @@
 // W3 – wizualizacja danych (D3.js v7) · odpowiada: Artur
 // Wykres 1 „Wyścig sezonu”: liczba zwycięstw drużyn narastająco, mecz po meczu.
 // Etap 2: wybór drużyn (szybkie zestawy + lista), zakres dat (dwa suwaki), animowane przejścia osi i linii.
+// Wykres 2 „Zawodnicy”: ranking 20 najlepszych strzelców w wybranej statystyce (słupki, .join() z kluczem).
 // D3 jest wczytane w <head> zwykłym skryptem (js/vendor/d3.v7.min.js), więc jest dostępne jako globalne `d3`.
 
-import { wczytaj, bilanseDruzyn, formatDaty } from './dane.js';
+import { wczytaj, bilanseDruzyn, formatDaty, formatProcent } from './dane.js';
 import { czasAnimacji } from './config.js';
 
 // Kolory linii: 8 odcieni o kontraście ≥ 4,5:1 z białym tłem (czytelne też jako kolor tekstu etykiet).
@@ -301,6 +302,171 @@ async function wykresSezonu() {
 }
 
 // ======================================================================
+// Wykres 2 – Zawodnicy: ranking 20 najlepszych strzelców (słupki poziome)
+// ======================================================================
+
+// Statystyki do wyboru: klucz w zawodnicy.json → podpis i sposób wyświetlania wartości
+const METRYKI = {
+  pkt: { nazwa: 'punkty na mecz', format: (v) => liczbaPL(v) },
+  zb: { nazwa: 'zbiórki na mecz', format: (v) => liczbaPL(v) },
+  as: { nazwa: 'asysty na mecz', format: (v) => liczbaPL(v) },
+  prz: { nazwa: 'przechwyty na mecz', format: (v) => liczbaPL(v) },
+  blk: { nazwa: 'bloki na mecz', format: (v) => liczbaPL(v) },
+  fg: { nazwa: 'skuteczność z gry', format: (v) => formatProcent(v) },
+  tp: { nazwa: 'skuteczność za 3 pkt', format: (v) => formatProcent(v) },
+};
+const NAZWY_POZYCJI = { wszystkie: 'wszystkie pozycje', G: 'obrońcy', F: 'skrzydłowi', C: 'środkowi' };
+
+const WYSOKOSC_SLUPKA = 26;  // px na jednego zawodnika (słupek + odstęp)
+const KOLOR_SLUPKA = '#c2410c';
+const KOLOR_WYBRANEGO = '#1d4ed8';
+
+/** Liczba po polsku z jednym miejscem po przecinku, np. 33.5 → „33,5”. */
+const liczbaPL = (v) => v.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/**
+ * Wspólne zdarzenie „wybrano zawodnika”. Wysyła je wykres po kliknięciu słupka; nasłuchuje mapa rzutów (Czarek).
+ * Mapa wysyła to samo zdarzenie, gdy zmieni zawodnika u siebie – wtedy wykres tylko podświetla słupek.
+ * detail: { id: identyfikator zawodnika, zrodlo: 'wykres' | 'scena' }
+ */
+const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
+
+async function wykresZawodnikow() {
+  const sekcja = document.querySelector('#zawodnicy');
+  const figura = document.querySelector('#wykres-zawodnicy');
+  if (!figura) return;
+  const obszar = figura.querySelector('.wykres-obszar');
+  const status = sekcja.querySelector('.wykres-status');
+  const wyborMetryki = sekcja.querySelector('#zawodnicy-metryka');
+
+  const [zawodnicy, meta] = await Promise.all([wczytaj('zawodnicy'), wczytaj('meta')]);
+
+  const stan = { metryka: 'pkt', pozycja: 'wszystkie', wybrany: null };
+
+  const svg = d3.select(obszar).append('svg')
+    .attr('role', 'img')
+    .attr('aria-labelledby', 'zawodnicy-svg-tytul zawodnicy-svg-opis');
+  svg.append('title').attr('id', 'zawodnicy-svg-tytul').text('Ranking zawodników');
+  const opis = svg.append('desc').attr('id', 'zawodnicy-svg-opis');
+  const osX = svg.append('g').attr('class', 'os os-x');
+  const grupaSlupkow = svg.append('g').attr('class', 'slupki');
+
+  const x = d3.scaleLinear();
+  const y = d3.scaleBand().padding(0.2); // scaleBand: każdy zawodnik dostaje „pasek” równej wysokości
+
+  let ostatniaSzerokosc = 0;
+
+  function rysuj({ animuj = true } = {}) {
+    const szer = obszar.clientWidth;
+    if (szer < 200) return; // kontener bez szerokości – poczekaj na ResizeObserver (jak w wykresie 1)
+    ostatniaSzerokosc = szer;
+    const czas = animuj ? czasAnimacji() : 0;
+    const metryka = METRYKI[stan.metryka];
+
+    // Dane: filtr pozycji, potem sortowanie malejąco po wybranej statystyce
+    const dane = zawodnicy
+      .filter((z) => stan.pozycja === 'wszystkie' || z.pozycja === stan.pozycja)
+      .sort((a, b) => b[stan.metryka] - a[stan.metryka]);
+
+    // Margines na nazwiska po lewej: węższy na telefonie
+    const M = { gora: 8, prawo: 56, dol: 28, lewo: szer < 500 ? 124 : 176 };
+    const wys = M.gora + M.dol + dane.length * WYSOKOSC_SLUPKA;
+    svg.attr('viewBox', `0 0 ${szer} ${wys}`).attr('width', szer).attr('height', wys);
+
+    x.domain([0, d3.max(dane, (z) => z[stan.metryka]) || 1]).nice().range([M.lewo, szer - M.prawo]);
+    y.domain(dane.map((z) => z.id)).range([M.gora, M.gora + dane.length * WYSOKOSC_SLUPKA]);
+
+    osX.attr('transform', `translate(0, ${wys - M.dol})`)
+      .transition().duration(czas)
+      .call(d3.axisBottom(x).ticks(szer < 500 ? 4 : 6)
+        .tickFormat((v) => (stan.metryka === 'fg' || stan.metryka === 'tp' ? `${Math.round(v * 100)}%` : v)));
+
+    // .join() z kluczem id: przy zmianie statystyki ten sam zawodnik to ten sam słupek –
+    // słupki zmieniają długość i PRZESUWAJĄ się na nowe miejsce w rankingu, zamiast rysować się od nowa
+    grupaSlupkow.selectAll('g.slupek')
+      .data(dane, (z) => z.id)
+      .join(
+        (enter) => {
+          const g = enter.append('g')
+            .attr('class', 'slupek')
+            .attr('transform', (z) => `translate(0, ${y(z.id)})`)
+            .attr('opacity', 0);
+          g.append('rect').attr('x', M.lewo).attr('height', y.bandwidth()).attr('width', 0);
+          g.append('text').attr('class', 'slupek-nazwa').attr('dy', '0.35em');
+          g.append('text').attr('class', 'slupek-wartosc').attr('dy', '0.35em');
+          g.on('click', (_, z) => wybierz(z.id, 'wykres'));
+          return g;
+        },
+        (update) => update,
+        (exit) => exit.transition().duration(czas).attr('opacity', 0).remove(),
+      )
+      // wspólna część dla nowych i istniejących słupków
+      .call((g) => g.transition().duration(czas)
+        .attr('opacity', 1)
+        .attr('transform', (z) => `translate(0, ${y(z.id)})`))
+      .call((g) => g.select('rect')
+        .attr('fill', (z) => (z.id === stan.wybrany ? KOLOR_WYBRANEGO : KOLOR_SLUPKA))
+        .transition().duration(czas)
+        .attr('x', M.lewo)
+        .attr('height', y.bandwidth())
+        .attr('width', (z) => x(z[stan.metryka]) - M.lewo))
+      .call((g) => g.select('.slupek-nazwa')
+        .attr('x', M.lewo - 6)
+        .attr('y', y.bandwidth() / 2)
+        .text((z) => (szer < 500 ? z.nazwisko : `${z.imie[0]}. ${z.nazwisko} (${z.druzyna})`)))
+      .call((g) => g.select('.slupek-wartosc')
+        .attr('y', y.bandwidth() / 2)
+        .text((z) => metryka.format(z[stan.metryka]))
+        .transition().duration(czas)
+        .attr('x', (z) => x(z[stan.metryka]) + 4));
+
+    // Opis dla czytnika ekranu + komunikat aria-live po zmianie
+    const lider = dane[0];
+    const tekst = `Ranking: ${metryka.nazwa}, ${NAZWY_POZYCJI[stan.pozycja]} (${dane.length}). `
+      + `Prowadzi ${lider.imie} ${lider.nazwisko}: ${metryka.format(lider[stan.metryka])}.`;
+    opis.text(`Wykres słupkowy. ${tekst}`);
+    status.textContent = tekst;
+  }
+
+  /** Zaznacza zawodnika (kolor słupka) i – jeśli kliknięto na wykresie – powiadamia resztę strony. */
+  function wybierz(id, zrodlo) {
+    stan.wybrany = id;
+    grupaSlupkow.selectAll('g.slupek rect')
+      .attr('fill', (z) => (z.id === id ? KOLOR_WYBRANEGO : KOLOR_SLUPKA));
+    if (zrodlo === 'wykres') {
+      document.dispatchEvent(new CustomEvent(ZDARZENIE_ZAWODNIK, { detail: { id, zrodlo } }));
+    }
+  }
+
+  // Inny moduł (mapa rzutów) wybrał zawodnika – tylko podświetlamy, bez ponownego wysyłania zdarzenia
+  document.addEventListener(ZDARZENIE_ZAWODNIK, (e) => {
+    if (e.detail.zrodlo !== 'wykres') wybierz(e.detail.id, e.detail.zrodlo);
+  });
+
+  // Sterowanie
+  wyborMetryki.addEventListener('change', () => {
+    stan.metryka = wyborMetryki.value;
+    rysuj();
+  });
+  sekcja.querySelectorAll('input[name="zawodnicy-pozycja"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      stan.pozycja = radio.value;
+      rysuj();
+    });
+  });
+
+  rysuj();
+
+  figura.querySelector('.wykres-zrodlo').textContent =
+    `20 najlepszych strzelców sezonu (średnie na mecz). `
+    + `Źródło: ${meta.zrodlo}, ${meta.rodzaj} ${meta.sezon}, pobrano ${new Date(meta.pobrano).toLocaleDateString('pl-PL')}.`;
+
+  new ResizeObserver(() => {
+    if (obszar.clientWidth !== ostatniaSzerokosc) rysuj({ animuj: false });
+  }).observe(obszar);
+}
+
+// ======================================================================
 // Funkcje pomocnicze
 // ======================================================================
 
@@ -334,8 +500,10 @@ function rozsunEtykiety(etykiety, odstep) {
 }
 
 // Start. Błąd jednego wykresu nie może zatrzymać reszty strony – łapiemy go i pokazujemy komunikat.
-wykresSezonu().catch((blad) => {
-  console.error(blad);
-  const obszar = document.querySelector('#wykres-sezon .wykres-obszar');
-  if (obszar) obszar.textContent = 'Nie udało się wczytać danych wykresu.';
-});
+for (const [rysujWykres, selektor] of [[wykresSezonu, '#wykres-sezon'], [wykresZawodnikow, '#wykres-zawodnicy']]) {
+  rysujWykres().catch((blad) => {
+    console.error(blad);
+    const obszar = document.querySelector(`${selektor} .wykres-obszar`);
+    if (obszar) obszar.textContent = 'Nie udało się wczytać danych wykresu.';
+  });
+}

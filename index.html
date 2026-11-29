@@ -99,7 +99,7 @@
         </div>
       </div>
     </section>
-    
+
     <!-- SEZON · W3 wykres 1 · odpowiada: Artur -->
     <section id="sezon" class="sekcja" aria-labelledby="sezon-tytul">
       <h2 id="sezon-tytul">Wyścig sezonu</h2>
@@ -142,7 +142,37 @@
     <!-- ZAWODNICY · W3 wykres 2 · odpowiada: Artur (karty 3D: Łukasz) -->
     <section id="zawodnicy" class="sekcja" aria-labelledby="zawodnicy-tytul">
       <h2 id="zawodnicy-tytul">Zawodnicy</h2>
-      <p>Porównanie najlepszych strzelców sezonu.</p>
+      <p>20 najlepszych strzelców sezonu. Wybierz statystykę i pozycję, a kliknięcie zawodnika pokaże jego mapę rzutów.</p>
+
+      <div class="wykres-sterowanie wykres-sterowanie--wiersz">
+        <label class="wykres-metryka">
+          Statystyka
+          <select id="zawodnicy-metryka">
+            <option value="pkt" selected>Punkty na mecz</option>
+            <option value="zb">Zbiórki na mecz</option>
+            <option value="as">Asysty na mecz</option>
+            <option value="prz">Przechwyty na mecz</option>
+            <option value="blk">Bloki na mecz</option>
+            <option value="fg">Skuteczność z gry</option>
+            <option value="tp">Skuteczność za 3 pkt</option>
+          </select>
+        </label>
+        <fieldset class="wykres-pozycje">
+          <legend>Pozycja</legend>
+          <label><input type="radio" name="zawodnicy-pozycja" value="wszystkie" checked> wszystkie</label>
+          <label><input type="radio" name="zawodnicy-pozycja" value="G"> obrońcy</label>
+          <label><input type="radio" name="zawodnicy-pozycja" value="F"> skrzydłowi</label>
+          <label><input type="radio" name="zawodnicy-pozycja" value="C"> środkowi</label>
+        </fieldset>
+      </div>
+
+      <figure class="wykres" id="wykres-zawodnicy">
+        <div class="wykres-obszar"></div>
+        <figcaption class="wykres-zrodlo">Źródło: NBA.com/stats.</figcaption>
+      </figure>
+      <p class="wykres-status" aria-live="polite"></p>
+
+      <!-- Miejsce na karty zawodników 3D (Łukasz) -->
     </section>
 
     <!-- RZUTY · W4 Canvas · odpowiada: Czarek -->
