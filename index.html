@@ -10,6 +10,8 @@
        żeby przy zapisanym trybie ciemnym nie mignęła jasna wersja. Kolejność: zapisany wybór → ustawienie systemu.
        try/catch: localStorage bywa zablokowany (tryb prywatny, blokada ciasteczek). -->
   <script>
+    // Klasa "js" przed narysowaniem strony: CSS od początku wie, że skrypty działają (bez przeskoku układu)
+    document.documentElement.classList.add('js');
     try {
       document.documentElement.dataset.motyw = localStorage.getItem('motyw')
         || (matchMedia('(prefers-color-scheme: dark)').matches ? 'ciemny' : 'jasny');
@@ -95,11 +97,19 @@
       <h1 id="start-tytul">Sezon NBA 2025/26 w liczbach</h1>
       <p>Interaktywne podsumowanie sezonu zasadniczego na podstawie oficjalnych statystyk ligi.</p>
 
-      <!-- Karty liderów: treść wstawia main.js z plików data/*.json -->
-      <ul class="karty-liderow" aria-label="Liderzy sezonu"></ul>
+      <!-- Karty liderów: treść wstawia main.js z plików data/*.json.
+           Puste karty-zaślepki rezerwują miejsce, żeby po wczytaniu danych nic niżej się nie przesunęło
+           (CLS – przesunięcie układu, mierzone przez Lighthouse). aria-hidden: czytnik ich nie czyta. -->
+      <ul class="karty-liderow" aria-label="Liderzy sezonu">
+        <li aria-hidden="true"><span class="karta karta--zaslepka"><span class="karta-etykieta">&nbsp;</span><span class="karta-wartosc">&nbsp;</span><span class="karta-opis">&nbsp;</span></span></li>
+        <li aria-hidden="true"><span class="karta karta--zaslepka"><span class="karta-etykieta">&nbsp;</span><span class="karta-wartosc">&nbsp;</span><span class="karta-opis">&nbsp;</span></span></li>
+        <li aria-hidden="true"><span class="karta karta--zaslepka"><span class="karta-etykieta">&nbsp;</span><span class="karta-wartosc">&nbsp;</span><span class="karta-opis">&nbsp;</span></span></li>
+        <li aria-hidden="true"><span class="karta karta--zaslepka"><span class="karta-etykieta">&nbsp;</span><span class="karta-wartosc">&nbsp;</span><span class="karta-opis">&nbsp;</span></span></li>
+      </ul>
+      <p class="przypis">* wśród 20 najlepszych strzelców sezonu (tylu zawodników obejmują nasze dane).</p>
 
       <!-- Ticker najlepszych strzelców: przesuwa się w pętli, ma przycisk pauzy (WCAG 2.2.2) -->
-      <div class="ticker" role="region" aria-label="Najlepsi strzelcy sezonu" hidden>
+      <div class="ticker" role="region" aria-label="Najlepsi strzelcy sezonu">
         <button type="button" class="ticker-pauza">
           <svg class="ikona" aria-hidden="true"><use href="./svg/ikony.svg#ikona-pauza"/></svg>
           <span class="ticker-pauza-tekst">Wstrzymaj</span>

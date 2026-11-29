@@ -27,8 +27,8 @@ i zawodników bez przekopywania się przez tabele statystyk.
 
 ## Struktura plików
 Struktura zgodna z zalecaną w instrukcji, z dwiema świadomymi zmianami:
-- **osobny plik CSS dla każdego modułu** (`wykresy.css`, `scena.css`, `odtwarzacz.css`, `galeria.css`) –
-  każdy moduł rozwija inna osoba, więc nie ma konfliktów w Git;
+- **osobny plik CSS dla każdego modułu** (`wykresy.css`, `grafika.css`, `scena.css`, `odtwarzacz.css`, `galeria.css`,
+  `karty.css`) obok wspólnych `style.css` i `animacje.css` – każdy moduł rozwija inna osoba, więc nie ma konfliktów w Git;
 - **folder `scripts/`** – skrypty Node.js pobierające dane z API NBA. Nie są częścią strony, uruchamiamy je lokalnie.
 
 ## Dane i materiały
@@ -51,6 +51,14 @@ Struktura zgodna z zalecaną w instrukcji, z dwiema świadomymi zmianami:
   infografika i wszystkie wykresy są narysowane przez nas.
 - **Czego nie używamy:** logotypów NBA i drużyn, zdjęć zawodników z NBA.com ani nagrań meczów NBA
   (prawa autorskie i znaki towarowe). Z NBA bierzemy wyłącznie liczby i skróty nazw drużyn.
+
+## Zmiany względem karty zgłoszenia
+- **Film (W5):** w zgłoszeniu planowaliśmy nagranie własnego meczu 3×3. Własnego nagrania nie zrobiliśmy, więc używamy
+  filmu z turnieju 3×3 na wolnej licencji (Wikimedia Commons, CC BY 3.0, szczegóły wyżej). Odtwarzacz, napisy i rozdziały
+  WebVTT są zrobione tak, jak planowaliśmy.
+- **Tablica nad filmem:** zamiast tablicy wyników jest „tablica akcji” (liczba rzutów w kadrze i aktualne ujęcie kamery).
+  Film to montaż kilku meczów, więc wynik jednego meczu byłby zmyślony. Synchronizacja z czasem filmu działa tak samo:
+  ścieżka metadanych WebVTT i zdarzenie `cuechange`.
 
 ## Uruchomienie lokalne
 Strona nie wymaga instalacji ani budowania. Potrzebny jest dowolny serwer HTTP
@@ -105,8 +113,10 @@ i [`docs/lighthouse/komputer.html`](docs/lighthouse/komputer.html) (pobierz i ot
 Co pomaga: brak frameworków, moduły ES ładowane bez blokowania, dane mapy rzutów wczytywane dopiero przy zbliżeniu
 do mapy, zdjęcia WebP z `width`/`height` i `loading="lazy"`, animacje tylko na `transform` i `opacity`.
 Co dałoby się jeszcze poprawić (sugestie Lighthouse): dłuższy czas przechowywania plików w pamięci podręcznej
-(nagłówki ustawia GitHub Pages, nie mamy na nie wpływu), obraz startowy filmu w WebP zamiast JPG
-i zminifikowane pliki CSS/JS (świadomie ich nie minifikujemy, żeby kod był czytelny na obronie).
+(nagłówki ustawia GitHub Pages, nie mamy na nie wpływu) i zminifikowane pliki CSS/JS (świadomie ich nie minifikujemy,
+żeby kod był czytelny na obronie). Po tym pomiarze, w ramach audytu, zamieniliśmy obraz startowy filmu na WebP
+(76 KB zamiast 123 KB) i zarezerwowaliśmy miejsce na karty liderów i ticker w sekcji Start, żeby wczytanie danych
+nie przesuwało infografiki (przesunięcie układu, CLS).
 
 ## Znane ograniczenia i dalszy rozwój
 **Ograniczenia**

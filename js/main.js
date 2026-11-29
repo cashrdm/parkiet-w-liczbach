@@ -4,9 +4,8 @@
 import { wczytaj } from './dane.js';
 import { mniejRuchu } from './config.js';
 
-// Klasa "js" na <html> pozwala w CSS odróżnić wersję z działającym JavaScriptem
-// od wersji awaryjnej (progressive enhancement).
-document.documentElement.classList.add('js');
+// Klasa "js" na <html> (ustawiana już w <head>, przed narysowaniem strony) pozwala w CSS odróżnić
+// wersję z działającym JavaScriptem od wersji awaryjnej (progressive enhancement).
 
 // ---------- Podświetlenie aktualnej sekcji w nawigacji ----------
 // IntersectionObserver zgłasza, która sekcja przecina wąski pas na środku ekranu.
@@ -65,9 +64,6 @@ function kartyLiderow(druzyny, zawodnicy) {
         <span class="karta-opis">${k.opis}</span>
       </a>
     </li>`).join('');
-
-  lista.insertAdjacentHTML('afterend',
-    '<p class="przypis">* wśród 20 najlepszych strzelców sezonu (tylu zawodników obejmują nasze dane).</p>');
 }
 
 /**
@@ -107,7 +103,11 @@ Promise.all([wczytaj('druzyny'), wczytaj('zawodnicy')])
     kartyLiderow(druzyny, zawodnicy);
     ticker(zawodnicy);
   })
-  .catch((blad) => console.error(blad)); // bez danych sekcja start pokazuje sam tytuł i opis
+  .catch((blad) => {
+    console.error(blad);
+    // Bez danych chowamy zaślepki kart, przypis i pusty ticker – sekcja start pokazuje sam tytuł i opis
+    document.querySelectorAll('.karty-liderow, .karty-liderow + .przypis, .ticker').forEach((el) => { el.hidden = true; });
+  });
 
 // ======================================================================
 // Motyw jasny / ciemny

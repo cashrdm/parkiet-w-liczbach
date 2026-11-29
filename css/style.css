@@ -213,6 +213,20 @@ a {
   font-variant-numeric: tabular-nums;   /* cyfry o równej szerokości */
 }
 
+/* Zaślepka karty przed wczytaniem danych: ta sama wysokość co prawdziwa karta, bez treści */
+.karta--zaslepka {
+  background: var(--kolor-tlo-pole);
+}
+
+/* Bez JavaScriptu karty, przypis i ticker byłyby puste – chowamy je */
+:root:not(.js) .karty-liderow,
+:root:not(.js) .karty-liderow + .przypis,
+:root:not(.js) .ticker,
+.karty-liderow[hidden],
+.przypis[hidden] {
+  display: none;
+}
+
 .przypis {
   font-size: var(--rozmiar-maly);
   color: var(--kolor-tekst-slaby);
