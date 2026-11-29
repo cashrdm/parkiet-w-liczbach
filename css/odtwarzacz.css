@@ -130,3 +130,64 @@
 .odtwarzacz:fullscreen figcaption {
   display: none;
 }
+
+/* ---------- Poprawki paska (etap 2) ---------- */
+/* Pasek jest ciemny niezależnie od motywu strony – mówimy przeglądarce, żeby natywne kontrolki
+   (suwaki, lista prędkości) rysowała w wersji dla ciemnego tła: jaśniejszy tor suwaka, jasna lista */
+.odtwarzacz-pasek {
+  color-scheme: dark;
+}
+
+/* Suwak głośności szerszy i wyraźniejszy – wcześniej 80 px łatwo było przeoczyć */
+.odtwarzacz-glosnosc {
+  width: 6.5rem;
+  min-height: 1.5rem;
+}
+
+/* ---------- Napisy i rozdziały (etap 2) ---------- */
+/* ::cue – wygląd napisów wyświetlanych przez przeglądarkę na filmie */
+.odtwarzacz-wideo::cue {
+  background: rgb(0 0 0 / 0.75);
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+/* Przycisk napisów wciśnięty = jasne tło (widać, że napisy są włączone) */
+.odtwarzacz-napisy[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.25);
+}
+
+.odtwarzacz-rozdzialy[hidden] {
+  display: none;
+}
+
+.odtwarzacz-rozdzialy ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep-s);
+  margin: var(--odstep-s) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.odtwarzacz-rozdzialy button {
+  min-height: 2.75rem;
+  padding: 0 var(--odstep-m);
+  border: 1px solid var(--kolor-obramowanie);
+  border-radius: var(--zaokraglenie);
+  background: var(--kolor-tlo);
+  color: var(--kolor-tekst);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.odtwarzacz-rozdzialy button:hover {
+  border-color: var(--kolor-akcent);
+}
+
+/* Bieżący rozdział (aria-current ustawia skrypt) */
+.odtwarzacz-rozdzialy button[aria-current] {
+  border-color: var(--kolor-akcent);
+  background: var(--kolor-tlo-pole);
+  font-weight: 700;
+}

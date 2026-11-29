@@ -209,6 +209,9 @@
           <video class="odtwarzacz-wideo" controls preload="metadata" playsinline
                  poster="./media/mecz-3x3-poster.jpg" width="854" height="480">
             <source src="./media/mecz-3x3.webm" type="video/webm">
+            <!-- Ścieżki tekstowe WebVTT: napisy (włączane przyciskiem CC) i rozdziały (lista pod filmem) -->
+            <track kind="subtitles" srclang="pl" label="Polski" src="./media/napisy-pl.vtt">
+            <track kind="chapters" srclang="pl" label="Rozdziały" src="./media/rozdzialy.vtt">
             <p>Twoja przeglądarka nie odtworzy tego filmu. <a href="./media/mecz-3x3.webm">Pobierz plik WebM</a>.</p>
           </video>
         </div>
@@ -238,13 +241,23 @@
             </select>
           </label>
 
+          <!-- aria-pressed: przycisk przełączający – czytnik ekranu powie „wciśnięty” / „niewciśnięty” -->
+          <button type="button" class="odtwarzacz-napisy" aria-label="Napisy" aria-pressed="false">
+            <svg class="ikona" aria-hidden="true"><use href="./svg/ikony.svg#ikona-napisy"/></svg>
+          </button>
+
           <button type="button" class="odtwarzacz-pelny" aria-label="Pełny ekran">
             <svg class="ikona" aria-hidden="true"><use href="./svg/ikony.svg#ikona-pelny-ekran"/></svg>
           </button>
         </div>
 
+        <!-- Rozdziały: przyciski budowane przez skrypt z pliku rozdzialy.vtt -->
+        <nav class="odtwarzacz-rozdzialy" aria-label="Rozdziały filmu" hidden>
+          <ol></ol>
+        </nav>
+
         <figcaption>
-          Skróty (gdy fokus jest w odtwarzaczu): Spacja lub K – odtwórz/wstrzymaj, ← → – 5 s wstecz/naprzód, M – wycisz, F – pełny ekran.<br>
+          Skróty (gdy fokus jest w odtwarzaczu): Spacja lub K – odtwórz/wstrzymaj, ← → – 5 s wstecz/naprzód, M – wycisz, C – napisy, F – pełny ekran.<br>
           Film: Honza Nový, <a href="https://commons.wikimedia.org/wiki/File:%C4%8CBF_3x3_Tour_22.6._%C3%9Ast%C3%AD_nad_Labem.webm">„ČBF 3x3 Tour 22.6. Ústí nad Labem”</a>,
           <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, Wikimedia Commons (wersja 480p, obraz startowy z 15. sekundy).
         </figcaption>

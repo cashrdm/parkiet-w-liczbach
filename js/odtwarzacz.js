@@ -1,5 +1,6 @@
 // W5 – multimedia: własny odtwarzacz wideo · odpowiada: Czarek
 // Etap 1: sterowanie – odtwórz/wstrzymaj, pasek postępu, czas, głośność, wyciszenie, prędkość, pełny ekran, skróty klawiszowe.
+// Etap 2: napisy i rozdziały z plików WebVTT (TextTrack API).
 // Używamy wyłącznie API elementu <video> (HTMLMediaElement) – bez bibliotek.
 
 const odtwarzacz = document.querySelector('.odtwarzacz');
@@ -15,6 +16,8 @@ if (odtwarzacz) {
   const glosnosc = odtwarzacz.querySelector('.odtwarzacz-glosnosc');
   const predkosc = odtwarzacz.querySelector('.odtwarzacz-predkosc select');
   const przyciskPelny = odtwarzacz.querySelector('.odtwarzacz-pelny');
+  const przyciskNapisy = odtwarzacz.querySelector('.odtwarzacz-napisy');
+  const nawigacjaRozdzialow = odtwarzacz.querySelector('.odtwarzacz-rozdzialy');
 
   // Progressive enhancement: bez JS działają natywne kontrolki; z JS – nasze
   wideo.controls = false;
@@ -113,8 +116,81 @@ if (odtwarzacz) {
     przyciskPelny.setAttribute('aria-label', document.fullscreenElement ? 'Zamknij pełny ekran' : 'Pełny ekran');
   });
 
+  // ---------- Napisy (WebVTT) ----------
+  // wideo.textTracks to lista ścieżek z elementów <track>. Tryb (mode) ścieżki:
+  //   'showing' – przeglądarka wyświetla napisy na filmie, 'hidden' – wczytuje, ale nie pokazuje, 'disabled' – nie wczytuje
+  const napisy = [...wideo.textTracks].find((t) => t.kind === 'subtitles');
+
+  function ustawNapisy(wlaczone) {
+    napisy.mode = wlaczone ? 'showing' : 'hidden';
+    przyciskNapisy.setAttribute('aria-pressed', String(wlaczone));
+  }
+
+  function przelaczNapisy() {
+    if (napisy) ustawNapisy(napisy.mode !== 'showing');
+  }
+
+  if (napisy) {
+    ustawNapisy(false); // domyślnie wyłączone – włącza użytkownik
+    przyciskNapisy.addEventListener('click', przelaczNapisy);
+  } else {
+    przyciskNapisy.hidden = true;
+  }
+
+  // ---------- Rozdziały (WebVTT, kind="chapters") ----------
+  const rozdzialy = [...wideo.textTracks].find((t) => t.kind === 'chapters');
+  const elementRozdzialow = odtwarzacz.querySelector('track[kind="chapters"]');
+
+  /** Z cue ścieżki rozdziałów budujemy listę przycisków „0:30 Tytuł”; kliknięcie = skok do początku rozdziału. */
+  function zbudujRozdzialy() {
+    const lista = nawigacjaRozdzialow.querySelector('ol');
+    lista.replaceChildren(...[...rozdzialy.cues].map((cue) => {
+      const przycisk = document.createElement('button');
+      przycisk.type = 'button';
+      przycisk.dataset.start = cue.startTime;
+      przycisk.textContent = `${formatCzasu(cue.startTime)} ${cue.text}`;
+      przycisk.addEventListener('click', () => {
+        wideo.currentTime = cue.startTime;
+        pokazPostep();
+      });
+      const li = document.createElement('li');
+      li.append(przycisk);
+      return li;
+    }));
+    nawigacjaRozdzialow.hidden = false;
+  }
+
+  /** Podświetla rozdział, który właśnie trwa (aria-current = „bieżący”). */
+  function pokazBiezacyRozdzial() {
+    // Na styku dwóch rozdziałów aktywne mogą być przez chwilę oba – bierzemy ten, który zaczął się najpóźniej
+    const aktywny = [...rozdzialy.activeCues].at(-1);
+    nawigacjaRozdzialow.querySelectorAll('button').forEach((p) => {
+      if (aktywny && Number(p.dataset.start) === aktywny.startTime) p.setAttribute('aria-current', 'true');
+      else p.removeAttribute('aria-current');
+    });
+  }
+
+  if (rozdzialy) {
+    rozdzialy.mode = 'hidden'; // wczytaj cue, ale nie wyświetlaj ich na filmie
+    // readyState === 2 (LOADED): plik już wczytany; inaczej czekamy na zdarzenie load elementu <track>
+    if (elementRozdzialow.readyState === 2) zbudujRozdzialy();
+    else elementRozdzialow.addEventListener('load', zbudujRozdzialy);
+    // cuechange: zmieniły się aktywne cue (film wszedł w nowy rozdział)
+    rozdzialy.addEventListener('cuechange', pokazBiezacyRozdzial);
+  }
+
   // ---------- Skróty klawiszowe ----------
-  // Działają, gdy fokus jest gdzieś w odtwarzaczu (nie przechwytujemy klawiszy całej strony).
+  // Działają, gdy odtwarzacz jest „aktywny”: fokus jest w nim ALBO ostatnie kliknięcie było w odtwarzaczu.
+  // Drugi przypadek jest potrzebny, bo kliknięcie w miejsce bez kontrolki (np. podpis pod filmem) przenosi fokus
+  // na <main> (ma tabindex="-1" dla linku „Pomiń do treści”) – wtedy zdarzenie klawisza w ogóle nie trafia do odtwarzacza.
+  let aktywny = false;
+  document.addEventListener('pointerdown', (e) => {
+    aktywny = odtwarzacz.contains(e.target); // kliknięcie gdzie indziej na stronie = odtwarzacz przestaje być aktywny
+  });
+  document.addEventListener('focusin', (e) => {
+    // przejście klawiszem Tab do kontrolki poza odtwarzaczem też go „wyłącza”
+    if (!odtwarzacz.contains(e.target) && e.target.matches('a, button, input, select, textarea, [tabindex="0"]')) aktywny = false;
+  });
 
   /** Przewija film o podaną liczbę sekund (ujemna = wstecz), bez wychodzenia poza początek i koniec. */
   function przewin(sekundy) {
@@ -122,7 +198,8 @@ if (odtwarzacz) {
     pokazPostep();
   }
 
-  odtwarzacz.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', (e) => {
+    if (!odtwarzacz.contains(e.target) && !aktywny) return; // odtwarzacz nieaktywny – klawisz nie dla nas
     const naPrzycisku = e.target.tagName === 'BUTTON';
     // Suwak głośności i lista prędkości mają własne, potrzebne działanie strzałek – tam ich nie przejmujemy.
     // Na przyciskach i na pasku postępu strzałki przewijają film o 5 s
@@ -134,6 +211,7 @@ if (odtwarzacz) {
     else if (e.key === 'ArrowLeft' && !wlasneStrzalki) przewin(-5);
     else if (e.key === 'ArrowRight' && !wlasneStrzalki) przewin(5);
     else if (klawisz === 'm') wideo.muted = !wideo.muted;
+    else if (klawisz === 'c') przelaczNapisy();
     else if (klawisz === 'f') przelaczPelnyEkran();
     else return; // inny klawisz – zostawiamy przeglądarce
 
