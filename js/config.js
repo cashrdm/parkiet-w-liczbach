@@ -13,9 +13,13 @@ export const SCIEZKI = {
   rzuty: './data/rzuty.json',
 };
 
-// true, gdy użytkownik ustawił w systemie „ogranicz ruch” (prefers-reduced-motion).
+// true, gdy użytkownik prosi o ograniczenie ruchu:
+//  - w systemie (prefers-reduced-motion: reduce) – sprawdzamy przy każdym wywołaniu, więc zmiana działa od razu,
+//  - albo przełącznikiem „Ogranicz animacje” na stronie (atrybut data-ruch na <html>, ustawia main.js).
+// Z tej jednej funkcji korzystają wszystkie moduły: wykresy D3, mapa rzutów (Canvas), galeria, odtwarzacz.
 export function mniejRuchu() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return document.documentElement.dataset.ruch === 'ograniczony'
+    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 // Czas animacji z uwzględnieniem preferencji użytkownika: 0 = zmiana bez animacji.

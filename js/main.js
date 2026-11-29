@@ -143,3 +143,37 @@ if (przelacznikMotywu) {
     if (!zapisanyMotyw()) pokazMotyw(e.matches ? 'ciemny' : 'jasny');
   });
 }
+
+// ======================================================================
+// Przełącznik „Ogranicz animacje”
+// Działa razem z ustawieniem systemu (prefers-reduced-motion): mniejRuchu() w config.js sprawdza oba.
+// CSS (animacje.css) reaguje na atrybut data-ruch="ograniczony" na <html>.
+// ======================================================================
+const przelacznikRuchu = document.querySelector('.przelacznik-ruchu');
+const systemBezRuchu = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Stan przycisku: wciśnięty, gdy ruch jest ograniczony (przez nas albo przez system). */
+function pokazStanRuchu() {
+  const zSystemu = systemBezRuchu.matches;
+  const ograniczony = zSystemu || html.dataset.ruch === 'ograniczony';
+  przelacznikRuchu.setAttribute('aria-pressed', String(ograniczony));
+  // Ustawienia systemu nie nadpisujemy – wtedy przycisk tylko informuje
+  przelacznikRuchu.disabled = zSystemu;
+  przelacznikRuchu.title = zSystemu ? 'Animacje są ograniczone w ustawieniach systemu' : '';
+}
+
+if (przelacznikRuchu) {
+  pokazStanRuchu();
+
+  przelacznikRuchu.addEventListener('click', () => {
+    const wlacz = html.dataset.ruch !== 'ograniczony';
+    if (wlacz) html.dataset.ruch = 'ograniczony';
+    else delete html.dataset.ruch;
+    try { localStorage.setItem('ruch', wlacz ? 'ograniczony' : 'pelny'); } catch { /* bez zapisu */ }
+    pokazStanRuchu();
+  });
+
+  // Zmiana ustawienia w systemie w trakcie oglądania strony – przycisk od razu to pokazuje
+  systemBezRuchu.addEventListener('change', pokazStanRuchu);
+}
+

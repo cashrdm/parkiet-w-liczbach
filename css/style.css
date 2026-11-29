@@ -394,6 +394,27 @@ a {
   padding: var(--odstep-m);
 }
 
+/* ---------- Przełącznik „Ogranicz animacje” (w stopce) ---------- */
+.przelacznik-ruchu {
+  min-height: 2.75rem;                  /* cel dotyku 44 px */
+  padding: 0 var(--odstep-m);
+  border: 1px solid var(--kolor-stopka-tekst);
+  border-radius: var(--zaokraglenie);
+  background: transparent;
+  color: var(--kolor-stopka-tekst);
+  cursor: pointer;
+}
+
+/* Wciśnięty = ograniczenie włączone: znaczek i podświetlenie */
+.przelacznik-ruchu[aria-pressed="true"] {
+  border-color: var(--kolor-stopka-link);
+  color: var(--kolor-stopka-link);
+}
+
+.przelacznik-ruchu[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
 /* ---------- Stopka ---------- */
 .stopka {
   padding-block: var(--odstep-l);

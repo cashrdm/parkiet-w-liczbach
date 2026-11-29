@@ -99,3 +99,54 @@ body,
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Ograniczenie ruchu – zabezpieczenie dla CAŁEJ strony
+   ==========================================================================
+   Działa w dwóch przypadkach: ustawienie systemu (prefers-reduced-motion) albo przełącznik „Ogranicz animacje”
+   w stopce (atrybut data-ruch="ograniczony" na <html>). Obejmuje każdy element, także z plików innych osób
+   (wykresy, odtwarzacz, infografika), więc nowa animacja nie „ucieknie” spod kontroli.
+
+   Dlaczego 0.01ms, a nie animation: none? Animacja kończy się natychmiast w stanie końcowym
+   (np. logo jest narysowane, bo ma fill-mode both) i nadal wysyła zdarzenia animationend/transitionend. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-ruch="ograniczony"],
+:root[data-ruch="ograniczony"] *,
+:root[data-ruch="ograniczony"] *::before,
+:root[data-ruch="ograniczony"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Ticker przy przełączniku – to samo co przy ustawieniu systemu: stoi, da się go przewinąć ręcznie */
+:root[data-ruch="ograniczony"] .ticker-tasma {
+  animation: none;
+}
+
+:root[data-ruch="ograniczony"] .ticker-okno {
+  overflow-x: auto;
+}
+
+:root[data-ruch="ograniczony"] .ticker-tasma ul[aria-hidden="true"],
+:root[data-ruch="ograniczony"] .ticker-pauza {
+  display: none;
+}
+
+:root[data-ruch="ograniczony"] .karta:hover,
+:root[data-ruch="ograniczony"] .karta:focus-visible,
+:root[data-ruch="ograniczony"] .galeria-miniatura:hover img,
+:root[data-ruch="ograniczony"] .galeria-miniatura:focus-visible img {
+  transform: none;
+}

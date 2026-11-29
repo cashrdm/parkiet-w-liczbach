@@ -13,6 +13,8 @@
     try {
       document.documentElement.dataset.motyw = localStorage.getItem('motyw')
         || (matchMedia('(prefers-color-scheme: dark)').matches ? 'ciemny' : 'jasny');
+      // „Ogranicz animacje” zapisane wcześniej na tej stronie – też przed narysowaniem (logo nie zacznie się animować)
+      if (localStorage.getItem('ruch') === 'ograniczony') document.documentElement.dataset.ruch = 'ograniczony';
     } catch {
       document.documentElement.dataset.motyw = 'jasny';
     }
@@ -387,6 +389,10 @@
   </main>
 
   <footer class="stopka">
+    <!-- Ograniczenie animacji bez szukania ustawień systemu (WCAG 2.3.3). aria-pressed = stan włączony/wyłączony -->
+    <p>
+      <button type="button" class="przelacznik-ruchu" aria-pressed="false">Ogranicz animacje</button>
+    </p>
     <p>Projekt zaliczeniowy · Interaktywna grafika i wizualizacja danych na stronach WWW · AHNS Radom</p>
     <p>
       Dane: <a href="https://www.nba.com/stats">NBA.com/stats</a> (sezon zasadniczy 2025/26) ·
