@@ -1,7 +1,10 @@
 // W6 – galeria · odpowiada: Łukasz
 // Etap 1: siatka miniatur i podgląd dużego zdjęcia w natywnym <dialog>.
 // Etap 2: przechodzenie między zdjęciami – przyciski, klawiatura (← → Home End) i gest przesunięcia (Pointer Events).
+// Etap 3: animowana zmiana zdjęcia – View Transitions API, a gdy przeglądarka go nie ma – zwykła animacja CSS.
 // Bez JavaScriptu miniatury są zwykłymi linkami do dużych zdjęć; skrypt tylko „przechwytuje” kliknięcie.
+
+import { mniejRuchu } from './config.js';
 
 const siatka = document.querySelector('.galeria-siatka');
 const okno = document.querySelector('.galeria-podglad');
@@ -35,12 +38,12 @@ if (siatka && okno) {
   }
 
   /**
-   * Pokazuje zdjęcie nr i. Indeks „zawija się”: za ostatnim jest pierwsze, przed pierwszym ostatnie.
-   * Działa tak samo dla przycisków, klawiatury i gestu – jedno miejsce z logiką.
+   * Wstawia do okna zdjęcie nr i (podpis, licznik, srcset). Sam nie zmienia zmiennej `indeks` –
+   * ustawia ją ten, kto zmienia zdjęcie (otwarcie, zmienZdjecie), żeby spóźnione wywołania z przerwanych
+   * przejść View Transitions nie nadpisały aktualnego numeru.
    */
   function pokaz(i) {
-    indeks = (i + miniatury.length) % miniatury.length; // + długość: bez ujemnych indeksów przy cofaniu
-    const link = miniatury[indeks];
+    const link = miniatury[i];
     const miniatura = link.querySelector('img');
 
     // srcset: przeglądarka sama wybierze plik – na wąskim ekranie wystarczy 480 px, na dużym bierze 1600 px
@@ -48,7 +51,56 @@ if (siatka && okno) {
     duze.src = link.getAttribute('href');
     duze.alt = miniatura.alt;
     wypelnijPodpis(link);
-    licznik.textContent = `Zdjęcie ${indeks + 1} z ${miniatury.length}`;
+    licznik.textContent = `Zdjęcie ${i + 1} z ${miniatury.length}`;
+  }
+
+  let biezacePrzejscie = null; // ostatnio rozpoczęte przejście View Transitions
+
+  /**
+   * Zmiana zdjęcia z animacją. kierunek: 'nastepne' albo 'poprzednie' – od niego zależy,
+   * z której strony wjeżdża nowe zdjęcie (CSS czyta go z atrybutu data-kierunek-galerii na <html>).
+   *
+   * View Transitions API: przeglądarka robi „zdjęcie” starego stanu, my zmieniamy DOM (pokaz),
+   * przeglądarka robi „zdjęcie” nowego stanu i animuje przejście między nimi (pseudo-elementy ::view-transition-*).
+   * Czekamy na decode() nowego obrazka – inaczej „nowy stan” mógłby się złapać, zanim obrazek się wczyta.
+   */
+  function zmienZdjecie(i, kierunek) {
+    // Numer docelowego zdjęcia ustalamy OD RAZU: przy szybkim klikaniu kolejne kliknięcie
+    // przyjdzie, zanim przejście zdąży wywołać pokaz(), i musi liczyć od już wybranego zdjęcia.
+    // Indeks „zawija się”: za ostatnim jest pierwsze, przed pierwszym ostatnie (+ długość: bez ujemnych wartości).
+    const cel = (i + miniatury.length) % miniatury.length;
+    indeks = cel;
+
+    const zmien = async () => {
+      pokaz(cel);
+      await duze.decode().catch(() => {}); // błąd wczytania nie może zablokować przejścia
+    };
+
+    if (mniejRuchu()) {
+      pokaz(cel); // użytkownik prosi o ograniczenie ruchu – zmiana bez animacji
+      return;
+    }
+
+    if (document.startViewTransition) {
+      document.documentElement.dataset.kierunekGalerii = kierunek;
+      const przejscie = document.startViewTransition(zmien);
+      biezacePrzejscie = przejscie;
+      // Szybkie klikanie / przytrzymana strzałka: nowe przejście przerywa poprzednie i jego obietnica `ready`
+      // kończy się błędem AbortError. To zamierzone zachowanie, więc łapiemy je, żeby nie było błędu w konsoli.
+      przejscie.ready.catch(() => {});
+      // Kierunek sprzątamy tylko po OSTATNIM przejściu – przerwane nie może skasować kierunku nowego
+      przejscie.finished.finally(() => {
+        if (biezacePrzejscie === przejscie) delete document.documentElement.dataset.kierunekGalerii;
+      });
+    } else {
+      // Zapasowa animacja (fallback): klasa z @keyframes w galeria.css.
+      // Zdejmujemy klasę, wymuszamy przeliczenie stylów (offsetWidth) i dodajemy – animacja rusza od nowa.
+      zmien().then(() => {
+        duze.classList.remove('galeria-wejscie-nastepne', 'galeria-wejscie-poprzednie');
+        void duze.offsetWidth;
+        duze.classList.add(`galeria-wejscie-${kierunek}`);
+      });
+    }
   }
 
   // ---------- Otwieranie i zamykanie ----------
@@ -58,7 +110,8 @@ if (siatka && okno) {
     const link = e.target.closest('.galeria-miniatura');
     if (!link) return;
     e.preventDefault(); // nie przechodzimy pod adres zdjęcia – pokazujemy je w oknie
-    pokaz(miniatury.indexOf(link));
+    indeks = miniatury.indexOf(link);
+    pokaz(indeks);
     okno.showModal(); // modalne okno: Esc zamyka, Tab nie wychodzi poza okno, reszta strony jest nieaktywna
   });
 
@@ -73,17 +126,17 @@ if (siatka && okno) {
   okno.addEventListener('close', () => miniatury[indeks].focus());
 
   // ---------- Przyciski ----------
-  okno.querySelector('.galeria-poprzednie').addEventListener('click', () => pokaz(indeks - 1));
-  okno.querySelector('.galeria-nastepne').addEventListener('click', () => pokaz(indeks + 1));
+  okno.querySelector('.galeria-poprzednie').addEventListener('click', () => zmienZdjecie(indeks - 1, 'poprzednie'));
+  okno.querySelector('.galeria-nastepne').addEventListener('click', () => zmienZdjecie(indeks + 1, 'nastepne'));
 
   // ---------- Klawiatura ----------
   // Esc obsługuje sam <dialog>. Tu dokładamy strzałki oraz Home/End (pierwsze/ostatnie zdjęcie).
   okno.addEventListener('keydown', (e) => {
     const akcje = {
-      ArrowLeft: () => pokaz(indeks - 1),
-      ArrowRight: () => pokaz(indeks + 1),
-      Home: () => pokaz(0),
-      End: () => pokaz(miniatury.length - 1),
+      ArrowLeft: () => zmienZdjecie(indeks - 1, 'poprzednie'),
+      ArrowRight: () => zmienZdjecie(indeks + 1, 'nastepne'),
+      Home: () => zmienZdjecie(0, 'poprzednie'),
+      End: () => zmienZdjecie(miniatury.length - 1, 'nastepne'),
     };
     if (!akcje[e.key]) return;
     e.preventDefault(); // np. Home nie przewija strony
@@ -103,8 +156,8 @@ if (siatka && okno) {
     if (startX === null) return;
     const przesuniecie = e.clientX - startX;
     startX = null;
-    if (przesuniecie <= -PROG_GESTU) pokaz(indeks + 1);     // przesunięcie w lewo → następne
-    else if (przesuniecie >= PROG_GESTU) pokaz(indeks - 1); // w prawo → poprzednie
+    if (przesuniecie <= -PROG_GESTU) zmienZdjecie(indeks + 1, 'nastepne');          // przesunięcie w lewo → następne
+    else if (przesuniecie >= PROG_GESTU) zmienZdjecie(indeks - 1, 'poprzednie');    // w prawo → poprzednie
   });
 
   // Przeglądarka przejęła gest (np. przewijanie w pionie) – zapominamy punkt startu

@@ -142,3 +142,62 @@ body:has(.galeria-podglad[open]) {
   font-size: var(--rozmiar-maly);
   color: var(--kolor-tekst-slaby);
 }
+
+/* ---------- Animowana zmiana zdjęcia (etap 3) ---------- */
+/* View Transitions: nazwane przejście tylko dla dużego zdjęcia – reszta okna zmienia się bez ruchu */
+.galeria-duze {
+  view-transition-name: galeria-zdjecie;
+}
+
+/* Kierunek ustawia galeria.js w atrybucie data-kierunek-galerii na <html> na czas przejścia */
+:root[data-kierunek-galerii="nastepne"]::view-transition-old(galeria-zdjecie) {
+  animation: galeria-wyjazd-w-lewo 0.35s ease-in both;
+}
+
+:root[data-kierunek-galerii="nastepne"]::view-transition-new(galeria-zdjecie) {
+  animation: galeria-wjazd-z-prawej 0.35s ease-out both;
+}
+
+:root[data-kierunek-galerii="poprzednie"]::view-transition-old(galeria-zdjecie) {
+  animation: galeria-wyjazd-w-prawo 0.35s ease-in both;
+}
+
+:root[data-kierunek-galerii="poprzednie"]::view-transition-new(galeria-zdjecie) {
+  animation: galeria-wjazd-z-lewej 0.35s ease-out both;
+}
+
+/* Fallback dla przeglądarek bez View Transitions – ta sama animacja wejścia, tylko dla nowego zdjęcia */
+.galeria-wejscie-nastepne {
+  animation: galeria-wjazd-z-prawej 0.35s ease-out;
+}
+
+.galeria-wejscie-poprzednie {
+  animation: galeria-wjazd-z-lewej 0.35s ease-out;
+}
+
+@keyframes galeria-wjazd-z-prawej {
+  from { opacity: 0; transform: translateX(12%) scale(0.96); }
+}
+
+@keyframes galeria-wjazd-z-lewej {
+  from { opacity: 0; transform: translateX(-12%) scale(0.96); }
+}
+
+@keyframes galeria-wyjazd-w-lewo {
+  to { opacity: 0; transform: translateX(-12%) scale(0.96); }
+}
+
+@keyframes galeria-wyjazd-w-prawo {
+  to { opacity: 0; transform: translateX(12%) scale(0.96); }
+}
+
+/* Ograniczenie ruchu: JS i tak pomija animację, a CSS dodatkowo wyłącza wszystkie przejścia */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  .galeria-wejscie-nastepne,
+  .galeria-wejscie-poprzednie {
+    animation: none !important;
+  }
+}
