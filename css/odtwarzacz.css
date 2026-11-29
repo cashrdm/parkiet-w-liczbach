@@ -90,15 +90,7 @@
   color: #ffffff;
 }
 
-/* Tekst tylko dla czytnika ekranu (etykieta listy prędkości) */
-.tylko-czytnik {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+/* Klasa .tylko-czytnik (etykieta listy prędkości, ogłoszenia tablicy akcji) jest teraz wspólna – w css/style.css */
 
 .odtwarzacz figcaption {
   margin-top: var(--odstep-s);

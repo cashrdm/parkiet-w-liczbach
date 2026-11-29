@@ -290,6 +290,35 @@ a {
   top: var(--odstep-m);
 }
 
+/* ---------- Dostępność: fokus, pola wyboru, tekst dla czytnika ---------- */
+/* Jeden wyraźny obrys fokusu dla całej strony (WCAG 2.4.7). :focus-visible = tylko przy klawiaturze,
+   kliknięcie myszą nie zostawia ramki. Kontrast obrysu z tłem: 5,2:1 (jasny), 8,3:1 (ciemny).
+   Moduły mogą mieć własny obrys (np. jasny na ciemnym pasku odtwarzacza) – bardziej szczegółowy selektor wygrywa. */
+:focus-visible {
+  outline: 3px solid var(--kolor-akcent);
+  outline-offset: 2px;
+}
+
+/* Pola wyboru i opcje: większe niż domyślne 13 px i w kolorze strony (łatwiej trafić na telefonie) */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.15em;
+  height: 1.15em;
+  accent-color: var(--kolor-akcent);
+  vertical-align: -0.15em;
+}
+
+/* Tekst tylko dla czytnika ekranu: niewidoczny, ale obecny w drzewie dostępności
+   (display: none albo hidden usunęłyby go także dla czytnika). Używają go odtwarzacz i karty zawodników. */
+.tylko-czytnik {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* <main> dostaje fokus tylko programowo (przez link „Pomiń”), obrys wokół całej treści byłby mylący */
 #tresc:focus {
   outline: none;
@@ -479,5 +508,11 @@ a {
   /* Przyklejony nagłówek zasłaniałby tytuł sekcji po kliknięciu w menu – przewijamy niżej */
   .sekcja {
     scroll-margin-top: var(--wysokosc-naglowka);
+  }
+
+  /* To samo przy przechodzeniu klawiszem Tab: przeglądarka przewija stronę tak, żeby element z fokusem
+     nie schował się pod nagłówkiem (WCAG 2.4.11 „fokus nie jest zasłonięty”) */
+  html {
+    scroll-padding-top: calc(var(--wysokosc-naglowka) + var(--odstep-m));
   }
 }
