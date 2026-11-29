@@ -4,6 +4,7 @@
 // Etap 3: strefy rzutowe, hit-test pod kursorem, dymek ze skutecznością, pulsowanie wskazanej strefy.
 // Etap 4: filtr kwart, obsługa klawiatury, tryb heatmapy (siatka pól, kolor = skuteczność).
 // Etap 5: powiązanie z wykresem zawodników (Artur) przez wspólne zdarzenie 'zawodnik:wybrany'.
+// Etap 6: wydajność – rzuty.json (największy plik danych) wczytujemy dopiero, gdy mapa zbliża się do ekranu.
 
 import { wczytaj, formatProcent, odmiana } from './dane.js';
 import { mniejRuchu } from './config.js';
@@ -37,6 +38,9 @@ const PROMIEN_RZUTU = 4; // w jednostkach boiska (0,4 stopy)
 
 // Wspólne zdarzenie z wykresem 2 (js/wykresy.js): detail = { id zawodnika, zrodlo: 'wykres' | 'scena' }
 const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
+
+// Dane zaczynamy wczytywać, gdy mapa jest ok. 600 px od ekranu – zdążą dojść, zanim użytkownik do niej przewinie
+const MARGINES_WCZYTANIA = '600px 0px';
 
 // Heatmapa: pole 25 × 25 jednostek (2,5 × 2,5 stopy); pola z mniejszą liczbą rzutów pomijamy
 const BOK_POLA = 25;
@@ -390,8 +394,9 @@ function wybierzZawodnika(id, { powiadom = true } = {}) {
  * Kliknięcie zawodnika na wykresie 2 → mapa pokazuje jego rzuty i przewija się do widoku.
  * Fokus przenosimy na mapę, żeby osoba z klawiaturą mogła od razu używać skrótów (← → 0–5 H).
  */
-function poWyborzeNaWykresie(e) {
+async function poWyborzeNaWykresie(e) {
   if (e.detail.zrodlo === 'scena') return; // to nasze własne zdarzenie
+  await zaladujDane(); // kliknięto na wykresie, zanim mapa wczytała dane – wczytujemy teraz
   wybierzZawodnika(e.detail.id, { powiadom: false });
   document.getElementById('rzuty').scrollIntoView({ behavior: mniejRuchu() ? 'auto' : 'smooth' });
   canvas.focus({ preventScroll: true });
@@ -399,6 +404,7 @@ function poWyborzeNaWykresie(e) {
 
 /** Poprzedni / następny zawodnik na liście (kierunek -1 lub +1), z zawinięciem na końcach. */
 function zmienZawodnika(kierunek) {
+  if (!stan.zawodnik) return; // dane jeszcze się wczytują
   const i = stan.zawodnicy.indexOf(stan.zawodnik);
   const nowy = (i + kierunek + stan.zawodnicy.length) % stan.zawodnicy.length;
   wybierzZawodnika(stan.zawodnicy[nowy].id);
@@ -420,6 +426,7 @@ function ustawHeatmape(wlaczona) {
 
 /** Liczy wszystko dla aktualnego zawodnika i kwarty, aktualizuje opis i uruchamia animację. */
 function zastosujFiltr() {
+  if (!stan.zawodnik) return; // dane jeszcze się wczytują
   const k = stan.kwarta;
   stan.widoczne = stan.wszystkie.filter((r) => k === 0 || (k === 5 ? r.kwarta >= 5 : r.kwarta === k));
   stan.statystykiStref = policzStrefy(stan.widoczne);
@@ -496,10 +503,33 @@ async function start() {
   // Wybór zawodnika na wykresie 2 (Artur)
   document.addEventListener(ZDARZENIE_ZAWODNIK, poWyborzeNaWykresie);
 
-  // Dane wczytuje wspólny moduł dane.js (Artura) – zawodnicy.json i rzuty.json naraz
-  [stan.zawodnicy, stan.rzuty] = await Promise.all([wczytaj('zawodnicy'), wczytaj('rzuty')]);
-  wypelnijWybor();
-  wybierzZawodnika(stan.zawodnicy[0].id, { powiadom: false }); // na starcie nie podświetlamy nic na wykresie
+  // Leniwe wczytanie danych: obserwator czeka, aż mapa zbliży się do ekranu, i odpala zaladujDane() jeden raz
+  const obserwatorDanych = new IntersectionObserver(([wpis]) => {
+    if (!wpis.isIntersecting) return;
+    obserwatorDanych.disconnect();
+    zaladujDane().catch(pokazBladDanych);
+  }, { rootMargin: MARGINES_WCZYTANIA });
+  obserwatorDanych.observe(canvas);
+}
+
+/**
+ * Wczytuje zawodników i rzuty (dane.js Artura) i pokazuje pierwszego zawodnika.
+ * Obietnicę zapamiętujemy: drugie wywołanie (np. obserwator + kliknięcie na wykresie naraz) czeka na tę samą.
+ */
+let wczytywanie = null;
+function zaladujDane() {
+  wczytywanie ??= (async () => {
+    podsumowanie.textContent = 'Wczytywanie danych rzutów…';
+    [stan.zawodnicy, stan.rzuty] = await Promise.all([wczytaj('zawodnicy'), wczytaj('rzuty')]);
+    wypelnijWybor();
+    wybierzZawodnika(stan.zawodnicy[0].id, { powiadom: false }); // na starcie nie podświetlamy nic na wykresie
+  })();
+  return wczytywanie;
+}
+
+function pokazBladDanych(blad) {
+  console.error(blad);
+  podsumowanie.textContent = 'Nie udało się wczytać danych rzutów.';
 }
 
 if (canvas && ctx) {
