@@ -1,7 +1,7 @@
 /* W6 – galeria · odpowiada: Łukasz */
 
 /* ---------- Siatka miniatur ---------- */
-/* auto-fill + minmax: tyle kolumn, ile się zmieści (1 na wąskim telefonie, 3–4 na monitorze) */
+/* auto-fill + minmax: tyle kolumn, ile się zmieści (1 na wąskim telefonie, 2 na dużym telefonie) */
 .galeria-siatka {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -9,6 +9,14 @@
   margin: var(--odstep-l) 0;
   padding: 0;
   list-style: none;
+}
+
+/* Od tabletu (768 px) zawsze 3 kolumny: 9 zdjęć = równe 3 × 3.
+   Przy auto-fill na monitorze wychodziły 4 kolumny i samotne zdjęcie w ostatnim rzędzie. */
+@media (min-width: 48rem) {
+  .galeria-siatka {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .galeria-miniatura {

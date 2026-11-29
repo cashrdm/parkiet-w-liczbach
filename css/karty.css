@@ -15,6 +15,13 @@
   gap: var(--odstep-l);
 }
 
+/* 6 kart: 1 kolumna na telefonie, 2 na tablecie, od 1024 px równe 3 × 2 (bez 4 + 2 na szerokim monitorze) */
+@media (min-width: 64rem) {
+  .karty-3d {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .karta-3d {
   display: flex;
   flex-direction: column;
