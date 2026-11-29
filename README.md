@@ -90,7 +90,22 @@ a **zdjęcia i film** to prawdziwe materiały z Wikimedia Commons na wolnych lic
 Za cały kod odpowiadamy sami: każdy umie wyjaśnić i zmienić swoją część.
 
 ## Wyniki Lighthouse
-Performance: .. | Accessibility: .. | Best Practices: .. | SEO: ..
+Pomiar 29.11.2026 na wersji wdrożonej (https://cashrdm.github.io/parkiet-w-liczbach/), Lighthouse 12.8.2, Chrome bez rozszerzeń.
+
+| Tryb | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| Telefon (emulacja, wolniejsza sieć i CPU) | 97 | 100 | 100 | 100 |
+| Komputer | 98 | 100 | 100 | 100 |
+
+Najważniejsze wskaźniki (telefon / komputer): First Contentful Paint 1,3 s / 0,4 s, Largest Contentful Paint 2,5 s / 0,6 s,
+Total Blocking Time 0 ms / 0 ms. Pełne raporty: [`docs/lighthouse/telefon.html`](docs/lighthouse/telefon.html)
+i [`docs/lighthouse/komputer.html`](docs/lighthouse/komputer.html) (pobierz i otwórz w przeglądarce).
+
+Co pomaga: brak frameworków, moduły ES ładowane bez blokowania, dane mapy rzutów wczytywane dopiero przy zbliżeniu
+do mapy, zdjęcia WebP z `width`/`height` i `loading="lazy"`, animacje tylko na `transform` i `opacity`.
+Co dałoby się jeszcze poprawić (sugestie Lighthouse): dłuższy czas przechowywania plików w pamięci podręcznej
+(nagłówki ustawia GitHub Pages, nie mamy na nie wpływu), obraz startowy filmu w WebP zamiast JPG
+i zminifikowane pliki CSS/JS (świadomie ich nie minifikujemy, żeby kod był czytelny na obronie).
 
 ## Znane ograniczenia i dalszy rozwój
 **Ograniczenia**
