@@ -1,0 +1,178 @@
+/* W1 – karty zawodników z obrotem 3D · odpowiada: Łukasz
+   Budowa karty (od zewnątrz):
+   li.karta-3d                – perspective: „odległość oka” od karty, bez niej obrót wyglądałby płasko
+     .karta-3d-nachylenie     – lekkie nachylenie za kursorem (rotateX / rotateY ze zmiennych CSS)
+       .karta-3d-obrot        – obrót o 180° wokół osi Y po kliknięciu
+         .karta-3d-przod / .karta-3d-tyl – dwie strony ułożone w tym samym miejscu
+     button.karta-3d-odwroc   – poza obracaną częścią, więc zawsze jest na wierzchu i da się go kliknąć */
+
+.karty-3d {
+  list-style: none;
+  margin: var(--odstep-l) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--odstep-l);
+}
+
+.karta-3d {
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-s);
+  perspective: 60rem;
+}
+
+.karta-3d-nachylenie,
+.karta-3d-obrot {
+  transform-style: preserve-3d; /* dzieci zostają w przestrzeni 3D, zamiast spłaszczyć się do obrazka */
+}
+
+.karta-3d-nachylenie {
+  flex: 1;
+  display: grid;
+  cursor: pointer;
+  transform: rotateX(var(--nachyl-x, 0deg)) rotateY(var(--nachyl-y, 0deg));
+  transition: transform 0.15s ease-out; /* krótko: nachylenie ma nadążać za myszą */
+}
+
+.karta-3d-obrot {
+  display: grid; /* obie strony w jednej komórce siatki: karta ma wysokość wyższej z nich */
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.karta-3d--odwrocona .karta-3d-obrot {
+  transform: rotateY(180deg);
+}
+
+.karta-3d-strona {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--odstep-xs);
+  padding: var(--odstep-l);
+  border: 1px solid var(--kolor-obramowanie);
+  border-radius: var(--zaokraglenie);
+  background: var(--kolor-tlo-pole);
+  -webkit-backface-visibility: hidden; /* Safari */
+  backface-visibility: hidden;         /* tył elementu niewidoczny – po obrocie widać drugą stronę, a nie lustrzane odbicie */
+}
+
+.karta-3d-tyl {
+  transform: rotateY(180deg); /* tył startuje odwrócony; po obrocie całości o 180° ustawia się przodem */
+}
+
+/* ---------- Przód ---------- */
+.karta-3d-przod {
+  position: relative;
+  overflow: hidden;
+  min-height: 12rem;
+  justify-content: flex-end;
+}
+
+.karta-3d-miejsce {
+  font-weight: 700;
+  color: var(--kolor-akcent);
+}
+
+/* Duży numer z koszulki w tle – tylko ozdoba (aria-hidden w HTML, numer jest też w tekście) */
+.karta-3d-numer {
+  position: absolute;
+  top: -0.5rem;
+  right: var(--odstep-m);
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--kolor-obramowanie);
+  pointer-events: none;
+}
+
+.karta-3d-nazwa {
+  position: relative; /* nad numerem w tle */
+  margin: 0;
+  font-size: var(--rozmiar-h3);
+}
+
+.karta-3d-druzyna,
+.karta-3d-punkty {
+  position: relative;
+  margin: 0;
+}
+
+.karta-3d-druzyna {
+  font-size: var(--rozmiar-maly);
+  color: var(--kolor-tekst-slaby);
+}
+
+.karta-3d-punkty strong {
+  font-size: 1.75rem;
+  color: var(--kolor-akcent);
+}
+
+/* ---------- Tył ---------- */
+.karta-3d-naglowek-tylu {
+  margin: 0;
+  font-weight: 700;
+}
+
+.karta-3d-staty {
+  margin: 0 0 var(--odstep-s);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--odstep-s);
+}
+
+.karta-3d-staty dt {
+  font-size: var(--rozmiar-maly);
+  color: var(--kolor-tekst-slaby);
+}
+
+.karta-3d-staty dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Przyciski ---------- */
+.karta-3d-odwroc,
+.karta-3d-mapa {
+  font: inherit;
+  font-size: var(--rozmiar-maly);
+  padding: var(--odstep-s) var(--odstep-m);
+  min-height: 2.75rem; /* 44 px – wygodny cel dotyku */
+  border-radius: var(--zaokraglenie);
+  cursor: pointer;
+}
+
+.karta-3d-odwroc {
+  border: 1px solid var(--kolor-obramowanie);
+  background: var(--kolor-tlo);
+  color: var(--kolor-tekst);
+}
+
+.karta-3d-odwroc:hover,
+.karta-3d-odwroc[aria-pressed="true"] {
+  border-color: var(--kolor-akcent);
+}
+
+.karta-3d-mapa {
+  margin-top: auto;
+  align-self: flex-start;
+  border: 1px solid var(--kolor-akcent);
+  background: var(--kolor-akcent);
+  color: #ffffff; /* biały na #c2410c: 5,2:1 */
+}
+
+:root[data-motyw="ciemny"] .karta-3d-mapa {
+  color: #121212; /* ciemny tekst na jaśniejszym pomarańczu (#fb923c): 8,3:1 */
+}
+
+/* Ograniczenie ruchu: obrót staje się natychmiastową zmianą strony (siatka w animacje.css skraca czas do 0),
+   a nachylenia nie liczy JS (mniejRuchu()). Tutaj dodatkowo wyłączamy samą perspektywę nachylenia. */
+@media (prefers-reduced-motion: reduce) {
+  .karta-3d-nachylenie {
+    transform: none;
+  }
+}
+
+:root[data-ruch="ograniczony"] .karta-3d-nachylenie {
+  transform: none;
+}

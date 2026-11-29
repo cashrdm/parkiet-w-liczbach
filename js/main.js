@@ -2,6 +2,7 @@
 // Moduły sekcji (wykresy, Canvas, odtwarzacz, galeria) ładują się osobno – patrz <head> w index.html.
 
 import { wczytaj } from './dane.js';
+import { mniejRuchu } from './config.js';
 
 // Klasa "js" na <html> pozwala w CSS odróżnić wersję z działającym JavaScriptem
 // od wersji awaryjnej (progressive enhancement).
@@ -177,3 +178,25 @@ if (przelacznikRuchu) {
   systemBezRuchu.addEventListener('change', pokazStanRuchu);
 }
 
+// ======================================================================
+// Wejście sekcji przy przewijaniu
+// Sekcja poniżej ekranu startuje lekko przezroczysta i przesunięta w dół (klasa sekcja-wejscie w animacje.css),
+// a gdy wjedzie w widok, dostaje klasę widoczna i płynnie wraca na miejsce. Znów IntersectionObserver, bez „scroll”.
+// Sekcji widocznych już przy wczytaniu nie ukrywamy – nie ma mignięcia treści, którą ktoś właśnie czyta.
+// Przy ograniczonym ruchu nic nie dodajemy: treść jest od razu na miejscu.
+// ======================================================================
+if (!mniejRuchu()) {
+  const obserwatorWejscia = new IntersectionObserver((wpisy) => {
+    for (const wpis of wpisy) {
+      if (!wpis.isIntersecting) continue;
+      wpis.target.classList.add('widoczna');
+      obserwatorWejscia.unobserve(wpis.target); // animacja tylko raz – przy powrocie w górę strona nie „miga”
+    }
+  }, { rootMargin: '0px 0px -10% 0px' }); // sekcja musi wejść na 10% wysokości okna, żeby było widać ruch
+
+  for (const sekcja of document.querySelectorAll('main .sekcja')) {
+    if (sekcja.getBoundingClientRect().top < window.innerHeight) continue; // już widać
+    sekcja.classList.add('sekcja-wejscie');
+    obserwatorWejscia.observe(sekcja);
+  }
+}

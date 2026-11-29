@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="./css/wykresy.css">
   <link rel="stylesheet" href="./css/scena.css">
   <link rel="stylesheet" href="./css/odtwarzacz.css">
+  <link rel="stylesheet" href="./css/karty.css">
 
   <link rel="stylesheet" href="./css/grafika.css">
   <link rel="icon" href="./svg/logo.svg" type="image/svg+xml">
@@ -41,6 +42,7 @@
   <script type="module" src="./js/infografika.js"></script>
   <script type="module" src="./js/scena.js"></script>
   <script type="module" src="./js/odtwarzacz.js"></script>
+  <script type="module" src="./js/karty.js"></script>
 </head>
 <body>
   <!-- Pierwszy element strony: osoba korzystająca z klawiatury jednym Tab przeskakuje nagłówek i menu -->
@@ -236,7 +238,10 @@
       </details>
       <p class="wykres-status" aria-live="polite"></p>
 
-      <!-- Miejsce na karty zawodników 3D (Łukasz) -->
+      <!-- KARTY ZAWODNIKÓW · W1 transform 3D · odpowiada: Łukasz. Karty dopisuje js/karty.js z zawodnicy.json -->
+      <h3 id="karty-tytul">Szóstka najlepszych strzelców</h3>
+      <p>Odwróć kartę przyciskiem albo kliknięciem, żeby zobaczyć pełne statystyki. Z tyłu karty możesz przejść do mapy rzutów zawodnika.</p>
+      <ul class="karty-3d" aria-labelledby="karty-tytul"></ul>
     </section>
 
     <!-- RZUTY · W4 Canvas · odpowiada: Czarek -->
