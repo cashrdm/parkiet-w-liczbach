@@ -99,24 +99,28 @@ a **zdjęcia i film** to prawdziwe materiały z Wikimedia Commons na wolnych lic
 Za cały kod odpowiadamy sami: każdy umie wyjaśnić i zmienić swoją część.
 
 ## Wyniki Lighthouse
-Pomiar 29.11.2026 na wersji wdrożonej (https://cashrdm.github.io/parkiet-w-liczbach/), Lighthouse 12.8.2, Chrome bez rozszerzeń.
+Pomiar 29.11.2026 na wersji wdrożonej (https://cashrdm.github.io/parkiet-w-liczbach/), po końcowym audycie,
+Lighthouse 12.8.2, Chrome bez rozszerzeń.
 
 | Tryb | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|---|
-| Telefon (emulacja, wolniejsza sieć i CPU) | 97 | 100 | 100 | 100 |
-| Komputer | 98 | 100 | 100 | 100 |
+| Telefon (emulacja, wolniejsza sieć i CPU) | 98 | 100 | 100 | 100 |
+| Komputer | 100 | 100 | 100 | 100 |
 
-Najważniejsze wskaźniki (telefon / komputer): First Contentful Paint 1,3 s / 0,4 s, Largest Contentful Paint 2,5 s / 0,6 s,
-Total Blocking Time 0 ms / 0 ms. Pełne raporty: [`docs/lighthouse/telefon.html`](docs/lighthouse/telefon.html)
+Najważniejsze wskaźniki (telefon / komputer): First Contentful Paint 1,3 s / 0,3 s, Largest Contentful Paint 2,3 s / 0,5 s,
+Total Blocking Time 0 ms / 0 ms, Cumulative Layout Shift 0 / 0. Pełne raporty: [`docs/lighthouse/telefon.html`](docs/lighthouse/telefon.html)
 i [`docs/lighthouse/komputer.html`](docs/lighthouse/komputer.html) (pobierz i otwórz w przeglądarce).
 
 Co pomaga: brak frameworków, moduły ES ładowane bez blokowania, dane mapy rzutów wczytywane dopiero przy zbliżeniu
-do mapy, zdjęcia WebP z `width`/`height` i `loading="lazy"`, animacje tylko na `transform` i `opacity`.
-Co dałoby się jeszcze poprawić (sugestie Lighthouse): dłuższy czas przechowywania plików w pamięci podręcznej
-(nagłówki ustawia GitHub Pages, nie mamy na nie wpływu) i zminifikowane pliki CSS/JS (świadomie ich nie minifikujemy,
-żeby kod był czytelny na obronie). Po tym pomiarze, w ramach audytu, zamieniliśmy obraz startowy filmu na WebP
-(76 KB zamiast 123 KB) i zarezerwowaliśmy miejsce na karty liderów i ticker w sekcji Start, żeby wczytanie danych
-nie przesuwało infografiki (przesunięcie układu, CLS).
+do mapy, zdjęcia i obraz startowy filmu w WebP z `width`/`height` i `loading="lazy"`, miejsce na karty liderów
+zarezerwowane przed wczytaniem danych (brak przesunięć układu), animacje tylko na `transform` i `opacity`.
+
+Pierwszy pomiar tego samego dnia dał 97 (telefon) i 98 (komputer) w Performance. Audyt wskazał dwie rzeczy, które
+poprawiliśmy: obraz startowy filmu był w JPG (zamiana na WebP: 76 KB zamiast 123 KB), a wczytanie danych przesuwało
+infografikę w sekcji Start (CLS 0,106 → 0).
+
+Czego świadomie nie poprawiamy (sugestie Lighthouse): czas przechowywania plików w pamięci podręcznej ustawia
+GitHub Pages, a plików CSS/JS nie minifikujemy, żeby kod był czytelny na obronie.
 
 ## Znane ograniczenia i dalszy rozwój
 **Ograniczenia**
