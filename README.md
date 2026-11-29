@@ -8,8 +8,8 @@
 ## Opis
 Interaktywne podsumowanie sezonu zasadniczego NBA 2025/26 oparte na oficjalnych statystykach ligi.
 Aplikacja pokazuje, jak zmieniał się bilans drużyn w trakcie sezonu, porównuje najlepszych strzelców
-i rysuje mapę rzutów wybranego zawodnika na parkiecie. Uzupełnieniem jest skrót naszego własnego meczu 3×3
-z własnym odtwarzaczem oraz galeria. Odbiorcy: fani koszykówki, którzy chcą szybko porównać drużyny
+i rysuje mapę rzutów wybranego zawodnika na parkiecie. Uzupełnieniem jest fragment meczu koszykówki 3×3
+(film na wolnej licencji) we własnym odtwarzaczu oraz galeria zdjęć hal i boisk. Odbiorcy: fani koszykówki, którzy chcą szybko porównać drużyny
 i zawodników bez przekopywania się przez tabele statystyk.
 
 ## Realizacja wymagań
@@ -19,7 +19,7 @@ i zawodników bez przekopywania się przez tabele statystyk.
 | W2 SVG | _w realizacji_ | `svg/`, `js/infografika.js` | SVG inline, stroke-dashoffset, `<symbol>`/`<use>` |
 | W3 Wizualizacja danych | sekcje „Wyścig sezonu” i „Zawodnicy” | `js/wykresy.js`, `data/` | D3.js v7, `.join()`, `transition()` |
 | W4 Canvas | sekcja „Mapa rzutów” | `js/scena.js` | Canvas 2D, requestAnimationFrame |
-| W5 Multimedia | sekcja „Nasz mecz 3×3” | `js/odtwarzacz.js`, `media/` | HTMLMediaElement, WebVTT, TextTrack |
+| W5 Multimedia | sekcja „Mecz 3×3” | `js/odtwarzacz.js`, `media/` | HTMLMediaElement, WebVTT, TextTrack |
 | W6 Galeria | sekcja „Galeria” | `js/galeria.js`, `css/galeria.css` | `<dialog>`, Pointer Events, View Transitions API |
 | W7 Responsywność i dostępność | cała aplikacja | `css/style.css` | mobile-first, ARIA, :focus-visible |
 | W8 Jakość kodu | repozytorium | – | moduły ES, osobne pliki na moduły |
@@ -36,8 +36,20 @@ Struktura zgodna z zalecaną w instrukcji, z dwiema świadomymi zmianami:
   `scripts/pobierz-dane.mjs` i `scripts/pobierz-rzuty.mjs`, data pobrania w `data/meta.json`.
   Dane pobieramy raz, bo API NBA nie obsługuje CORS (przeglądarka nie może go zapytać bezpośrednio).
   Wykorzystujemy wyłącznie liczby i fakty, bez logotypów, zdjęć i filmów NBA.
-- **Film i zdjęcia:** _(uzupełnimy)_
-- **Biblioteki:** _(uzupełnimy)_
+- **Film (sekcja „Mecz 3×3”):** „ČBF 3x3 Tour 22.6. Ústí nad Labem”, autor Honza Nový,
+  licencja [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
+  źródło: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%C4%8CBF_3x3_Tour_22.6._%C3%9Ast%C3%AD_nad_Labem.webm).
+  Używamy wersji 480p (WebM VP9) przygotowanej przez Wikimedia; obraz startowy to klatka z 15. sekundy filmu.
+  Napisy, rozdziały i zapis wyniku (`media/*.vtt`) są nasze.
+- **Zdjęcia (galeria):** 9 zdjęć z Wikimedia Commons na licencjach CC BY 2.0, CC BY-SA 2.0/3.0/4.0
+  oraz w domenie publicznej. Autor, licencja i link do źródła są w podpisie każdego zdjęcia i w liście
+  „Autorzy i licencje zdjęć” pod galerią. Zdjęcia przeskalowaliśmy (480 px i 1600 px) i zapisaliśmy jako WebP.
+- **Biblioteki:** [D3.js](https://d3js.org) v7.9.0 (licencja ISC), kopia lokalna w `js/vendor/d3.v7.min.js`,
+  dzięki czemu strona nie zależy od zewnętrznego CDN. Poza D3 nie używamy żadnych bibliotek ani frameworków.
+- **Grafika własna:** logo (`svg/logo.svg` + wersja inline w nagłówku), ikony (`svg/ikony.svg`),
+  infografika i wszystkie wykresy są narysowane przez nas.
+- **Czego nie używamy:** logotypów NBA i drużyn, zdjęć zawodników z NBA.com ani nagrań meczów NBA
+  (prawa autorskie i znaki towarowe). Z NBA bierzemy wyłącznie liczby i skróty nazw drużyn.
 
 ## Uruchomienie lokalne
 Strona nie wymaga instalacji ani budowania. Potrzebny jest dowolny serwer HTTP
