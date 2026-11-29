@@ -290,6 +290,15 @@ a {
   top: var(--odstep-m);
 }
 
+/* ---------- Komunikat <noscript> ---------- */
+.bez-js {
+  max-width: var(--szerokosc-tresci);
+  margin: var(--odstep-m) auto 0;
+  padding: var(--odstep-m);
+  border-left: 4px solid var(--kolor-akcent);
+  background: var(--kolor-tlo-pole);
+}
+
 /* ---------- Sekcja „O projekcie” ---------- */
 .o-projekcie-lista {
   max-width: var(--szerokosc-tekstu);

@@ -82,6 +82,14 @@
   <!-- tabindex="-1": po kliknięciu „Pomiń do treści” fokus trafia do <main>,
        więc następny Tab idzie do pierwszego elementu treści, a nie z powrotem do menu -->
   <main id="tresc" tabindex="-1">
+    <!-- Komunikat tylko dla przeglądarki z wyłączonym JavaScriptem. Strona i tak pokaże tekst,
+         zdjęcia (jako zwykłe linki) i film z kontrolkami przeglądarki – reszta jest rysowana skryptami. -->
+    <noscript>
+      <p class="bez-js">
+        Ta strona rysuje wykresy, mapę rzutów i karty zawodników JavaScriptem, który jest teraz wyłączony.
+        Tekst, galeria i film działają bez niego.
+      </p>
+    </noscript>
     <!-- START · odpowiada: Łukasz (infografika SVG: Artur) -->
     <section id="start" class="sekcja" aria-labelledby="start-tytul">
       <h1 id="start-tytul">Sezon NBA 2025/26 w liczbach</h1>
@@ -316,7 +324,7 @@
           <!-- Atrybut controls jest tylko na wypadek braku JavaScriptu: skrypt go usuwa i pokazuje nasz pasek.
                preload="metadata": na starcie przeglądarka pobiera tylko długość i wymiary, nie cały film. -->
           <video class="odtwarzacz-wideo" controls preload="metadata" playsinline
-                 poster="./media/mecz-3x3-poster.jpg" width="854" height="480">
+                 poster="./media/mecz-3x3-poster.webp" width="854" height="480">
             <source src="./media/mecz-3x3.webm" type="video/webm">
             <!-- Ścieżki tekstowe WebVTT: napisy (włączane przyciskiem CC) i rozdziały (lista pod filmem) -->
             <track kind="subtitles" srclang="pl" label="Polski" src="./media/napisy-pl.vtt">
