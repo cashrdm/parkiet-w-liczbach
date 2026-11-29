@@ -3,6 +3,7 @@
 // Etap 2: rzuty wybranego zawodnika z data/rzuty.json, animacja pojawiania w pętli requestAnimationFrame.
 // Etap 3: strefy rzutowe, hit-test pod kursorem, dymek ze skutecznością, pulsowanie wskazanej strefy.
 // Etap 4: filtr kwart, obsługa klawiatury, tryb heatmapy (siatka pól, kolor = skuteczność).
+// Etap 5: powiązanie z wykresem zawodników (Artur) przez wspólne zdarzenie 'zawodnik:wybrany'.
 
 import { wczytaj, formatProcent, odmiana } from './dane.js';
 import { mniejRuchu } from './config.js';
@@ -33,6 +34,9 @@ const KOLORY = {
 const CZAS_POJAWIANIA = 1500;
 const CZAS_SPADANIA = 300;
 const PROMIEN_RZUTU = 4; // w jednostkach boiska (0,4 stopy)
+
+// Wspólne zdarzenie z wykresem 2 (js/wykresy.js): detail = { id zawodnika, zrodlo: 'wykres' | 'scena' }
+const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
 
 // Heatmapa: pole 25 × 25 jednostek (2,5 × 2,5 stopy); pola z mniejszą liczbą rzutów pomijamy
 const BOK_POLA = 25;
@@ -366,7 +370,7 @@ function ukryjDymek() {
 // ---------- Wybór zawodnika i filtry ----------
 
 /** Zmiana zawodnika: zamieniamy jego rzuty na obiekty ze strefą, potem stosujemy aktualny filtr kwarty. */
-function wybierzZawodnika(id) {
+function wybierzZawodnika(id, { powiadom = true } = {}) {
   stan.zawodnik = stan.zawodnicy.find((z) => String(z.id) === String(id));
   wybor.value = stan.zawodnik.id;
 
@@ -375,6 +379,22 @@ function wybierzZawodnika(id) {
     { x, y, celny, kwarta, strefa: strefa(x, y) }
   ));
   zastosujFiltr();
+
+  // Zmiana zawodnika na mapie → wykres 2 podświetla jego słupek (zrodlo: 'scena', żeby nie wrócić do nas w pętli)
+  if (powiadom) {
+    document.dispatchEvent(new CustomEvent(ZDARZENIE_ZAWODNIK, { detail: { id: stan.zawodnik.id, zrodlo: 'scena' } }));
+  }
+}
+
+/**
+ * Kliknięcie zawodnika na wykresie 2 → mapa pokazuje jego rzuty i przewija się do widoku.
+ * Fokus przenosimy na mapę, żeby osoba z klawiaturą mogła od razu używać skrótów (← → 0–5 H).
+ */
+function poWyborzeNaWykresie(e) {
+  if (e.detail.zrodlo === 'scena') return; // to nasze własne zdarzenie
+  wybierzZawodnika(e.detail.id, { powiadom: false });
+  document.getElementById('rzuty').scrollIntoView({ behavior: mniejRuchu() ? 'auto' : 'smooth' });
+  canvas.focus({ preventScroll: true });
 }
 
 /** Poprzedni / następny zawodnik na liście (kierunek -1 lub +1), z zawinięciem na końcach. */
@@ -473,10 +493,13 @@ async function start() {
   });
   przelacznikHeatmapy.addEventListener('change', () => ustawHeatmape(przelacznikHeatmapy.checked));
 
+  // Wybór zawodnika na wykresie 2 (Artur)
+  document.addEventListener(ZDARZENIE_ZAWODNIK, poWyborzeNaWykresie);
+
   // Dane wczytuje wspólny moduł dane.js (Artura) – zawodnicy.json i rzuty.json naraz
   [stan.zawodnicy, stan.rzuty] = await Promise.all([wczytaj('zawodnicy'), wczytaj('rzuty')]);
   wypelnijWybor();
-  wybierzZawodnika(stan.zawodnicy[0].id);
+  wybierzZawodnika(stan.zawodnicy[0].id, { powiadom: false }); // na starcie nie podświetlamy nic na wykresie
 }
 
 if (canvas && ctx) {
