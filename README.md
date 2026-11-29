@@ -40,7 +40,8 @@ Struktura zgodna z zalecaną w instrukcji, z dwiema świadomymi zmianami:
   licencja [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
   źródło: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%C4%8CBF_3x3_Tour_22.6._%C3%9Ast%C3%AD_nad_Labem.webm).
   Używamy wersji 480p (WebM VP9) przygotowanej przez Wikimedia; obraz startowy to klatka z 15. sekundy filmu.
-  Napisy, rozdziały i zapis wyniku (`media/*.vtt`) są nasze.
+  Napisy, rozdziały i ścieżka akcji (`media/*.vtt`) są nasze: wersję roboczą przygotowaliśmy z pomocą AI
+  na podstawie klatek filmu, a następnie sprawdziliśmy ją, oglądając film.
 - **Zdjęcia (galeria):** 9 zdjęć z Wikimedia Commons na licencjach CC BY 2.0, CC BY-SA 2.0/3.0/4.0
   oraz w domenie publicznej. Autor, licencja i link do źródła są w podpisie każdego zdjęcia i w liście
   „Autorzy i licencje zdjęć” pod galerią. Zdjęcia przeskalowaliśmy (480 px i 1600 px) i zapisaliśmy jako WebP.
