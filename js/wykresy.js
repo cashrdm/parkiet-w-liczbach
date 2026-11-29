@@ -2,9 +2,10 @@
 // Wykres 1 „Wyścig sezonu”: liczba zwycięstw drużyn narastająco, mecz po meczu.
 // Etap 2: wybór drużyn (szybkie zestawy + lista), zakres dat (dwa suwaki), animowane przejścia osi i linii.
 // Wykres 2 „Zawodnicy”: ranking 20 najlepszych strzelców w wybranej statystyce (słupki, .join() z kluczem).
+// Dostępność obu wykresów: dymki (mysz i klawiatura), obsługa klawiaturą, tabele z danymi pod wykresami.
 // D3 jest wczytane w <head> zwykłym skryptem (js/vendor/d3.v7.min.js), więc jest dostępne jako globalne `d3`.
 
-import { wczytaj, bilanseDruzyn, formatDaty, formatProcent } from './dane.js';
+import { wczytaj, bilanseDruzyn, formatDaty, formatProcent, odmiana } from './dane.js';
 import { czasAnimacji } from './config.js';
 
 // Kolory linii: 8 odcieni o kontraście ≥ 4,5:1 z białym tłem (czytelne też jako kolor tekstu etykiet).
@@ -66,6 +67,13 @@ async function wykresSezonu() {
   const osY = svg.append('g').attr('class', 'os os-y');
   const grupaLinii = svg.append('g').attr('class', 'linie').attr('clip-path', 'url(#sezon-przyciecie)');
   const grupaEtykiet = svg.append('g').attr('class', 'etykiety');
+
+  // Kursor (pionowa linia) i przezroczysta nakładka łapiąca ruch myszy nad polem wykresu – na samym wierzchu
+  const kursor = svg.append('line').attr('class', 'kursor').attr('visibility', 'hidden');
+  const nakladka = svg.append('rect').attr('class', 'nakladka');
+  const dymek = figura.querySelector('.wykres-dymek');
+  const tabela = sekcja.querySelector('.wykres-tabela table');
+  let dzienKursora = null; // indeks dnia pod kursorem (null = kursor schowany)
 
   let ostatniaSzerokosc = 0;
 
@@ -161,6 +169,13 @@ async function wykresSezonu() {
         (exit) => exit.remove(),
       );
 
+    // Nakładka na całe pole wykresu – tu działa kursor myszy
+    nakladka
+      .attr('x', MARGINES.lewo).attr('y', MARGINES.gora)
+      .attr('width', szer - MARGINES.lewo - MARGINES.prawo)
+      .attr('height', wys - MARGINES.gora - MARGINES.dol);
+    if (dzienKursora !== null) pokazKursor(dzienKursora); // po zmianie skal kursor zostaje na swoim dniu
+
     // Opis dla czytników ekranu: w SVG (desc) i w regionie aria-live (ogłaszany po każdej zmianie)
     const zakres = `od ${formatDaty(dzienOd)} do ${formatDaty(dzienDo)}`;
     if (etykiety.length) {
@@ -172,7 +187,81 @@ async function wykresSezonu() {
       opis.text('Wykres liniowy bez wybranych drużyn.');
       status.textContent = 'Nie wybrano żadnej drużyny. Zaznacz co najmniej jedną.';
     }
+
+    // Tabela z danymi – te same liczby co na wykresie, czytelne dla czytnika ekranu i łatwe do sprawdzenia
+    const wiersze = stan.wybrane
+      .map((skrot) => {
+        // „Przed zakresem” = stan po ostatnim dniu PRZED wybranym okresem (dla całego sezonu: 0)
+        const przed = stan.od > 0 ? wygraneWDniu(skrot, dni[stan.od - 1]) : 0;
+        const naKoniec = wygraneWDniu(skrot, dzienDo);
+        return [skrot, przed, naKoniec, `+${naKoniec - przed}`];
+      })
+      .sort((a, b) => b[2] - a[2]);
+    wypelnijTabele(tabela, wiersze, `Zwycięstwa narastająco ${zakres}`);
   }
+
+  // ---------- Kursor i dymek ----------
+  /** Pokazuje pionową linię i dymek z liczbą zwycięstw wybranych drużyn w danym dniu. */
+  function pokazKursor(indeks, { zKlawiatury = false } = {}) {
+    if (!stan.wybrane.length) return;
+    dzienKursora = Math.max(stan.od, Math.min(stan.do, indeks)); // nie wychodzimy poza wybrany zakres dat
+    const dzien = dni[dzienKursora];
+    const px = x(dzien);
+    kursor.attr('x1', px).attr('x2', px)
+      .attr('y1', MARGINES.gora).attr('y2', y.range()[0])
+      .attr('visibility', 'visible');
+
+    const wiersze = stan.wybrane
+      .map((skrot) => ({ skrot, wygrane: wygraneWDniu(skrot, dzien) }))
+      .sort((a, b) => b.wygrane - a.wygrane);
+
+    // Treść dymka budujemy z elementów (textContent), nie z HTML w tekście
+    const tytul = document.createElement('strong');
+    tytul.textContent = formatDaty(dzien);
+    dymek.replaceChildren(tytul, ...wiersze.map((w) => {
+      const linia = document.createElement('span');
+      linia.className = 'dymek-wiersz';
+      linia.style.setProperty('--kolor-druzyny', stan.kolory.get(w.skrot));
+      linia.textContent = `${w.skrot}: ${w.wygrane}`;
+      return linia;
+    }));
+    dymek.hidden = false;
+
+    // Dymek po prawej stronie kursora, a w prawej połowie wykresu – po lewej (żeby nie wychodził poza wykres)
+    const naLewo = px > obszar.clientWidth / 2;
+    dymek.style.left = naLewo ? 'auto' : `${px + 12}px`;
+    dymek.style.right = naLewo ? `${obszar.clientWidth - px + 12}px` : 'auto';
+    dymek.style.top = `${MARGINES.gora}px`;
+
+    // Z klawiatury nie ma „patrzenia” – dzień i wyniki ogłaszamy w regionie aria-live
+    if (zKlawiatury) status.textContent = `${formatDaty(dzien)}: ${wiersze.map((w) => `${w.skrot} ${w.wygrane}`).join(', ')}.`;
+  }
+
+  function ukryjKursor() {
+    dzienKursora = null;
+    kursor.attr('visibility', 'hidden');
+    dymek.hidden = true;
+  }
+
+  // Mysz / palec: najbliższy dzień meczowy pod kursorem (x.invert zamienia piksele z powrotem na datę)
+  const najblizszyDzien = d3.bisector((d) => d).center;
+  nakladka
+    .on('pointermove', (e) => pokazKursor(najblizszyDzien(dni, x.invert(d3.pointer(e)[0]))))
+    .on('pointerleave', ukryjKursor);
+
+  // Klawiatura: wykres dostaje fokus (Tab), strzałki przesuwają kursor o dzień, Home/End – początek/koniec zakresu
+  svg.attr('tabindex', 0)
+    .attr('aria-describedby', 'sezon-klawisze')
+    .on('keydown', (e) => {
+      const krok = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (krok) pokazKursor((dzienKursora ?? stan.do + (krok > 0 ? -1 : 1)) + krok, { zKlawiatury: true });
+      else if (e.key === 'Home') pokazKursor(stan.od, { zKlawiatury: true });
+      else if (e.key === 'End') pokazKursor(stan.do, { zKlawiatury: true });
+      else if (e.key === 'Escape') ukryjKursor();
+      else return;
+      e.preventDefault(); // strzałki nie przewijają strony
+    })
+    .on('blur', ukryjKursor);
 
   // ======================================================================
   // Sterowanie: wybór drużyn
@@ -316,6 +405,7 @@ const METRYKI = {
   tp: { nazwa: 'skuteczność za 3 pkt', format: (v) => formatProcent(v) },
 };
 const NAZWY_POZYCJI = { wszystkie: 'wszystkie pozycje', G: 'obrońcy', F: 'skrzydłowi', C: 'środkowi' };
+const POZYCJA_ZAWODNIKA = { G: 'obrońca', F: 'skrzydłowy', C: 'środkowy' };
 
 const WYSOKOSC_SLUPKA = 26;  // px na jednego zawodnika (słupek + odstęp)
 const KOLOR_SLUPKA = '#c2410c';
@@ -343,8 +433,9 @@ async function wykresZawodnikow() {
 
   const stan = { metryka: 'pkt', pozycja: 'wszystkie', wybrany: null };
 
+  // role="group", a nie "img": w środku są klikalne słupki, a elementy wewnątrz "img" byłyby dla czytnika niewidoczne
   const svg = d3.select(obszar).append('svg')
-    .attr('role', 'img')
+    .attr('role', 'group')
     .attr('aria-labelledby', 'zawodnicy-svg-tytul zawodnicy-svg-opis');
   svg.append('title').attr('id', 'zawodnicy-svg-tytul').text('Ranking zawodników');
   const opis = svg.append('desc').attr('id', 'zawodnicy-svg-opis');
@@ -353,6 +444,9 @@ async function wykresZawodnikow() {
 
   const x = d3.scaleLinear();
   const y = d3.scaleBand().padding(0.2); // scaleBand: każdy zawodnik dostaje „pasek” równej wysokości
+  const dymek = figura.querySelector('.wykres-dymek');
+  const tabela = sekcja.querySelector('.wykres-tabela table');
+  let kolejnosc = []; // id zawodników w kolejności rankingu – do poruszania się strzałkami
 
   let ostatniaSzerokosc = 0;
 
@@ -394,7 +488,12 @@ async function wykresZawodnikow() {
           g.append('rect').attr('x', M.lewo).attr('height', y.bandwidth()).attr('width', 0);
           g.append('text').attr('class', 'slupek-nazwa').attr('dy', '0.35em');
           g.append('text').attr('class', 'slupek-wartosc').attr('dy', '0.35em');
-          g.on('click', (_, z) => wybierz(z.id, 'wykres'));
+          // Słupek działa jak przycisk: klik, Enter/Spacja; strzałki ↑ ↓ przechodzą do sąsiedniego zawodnika
+          g.attr('role', 'button')
+            .on('click', (_, z) => wybierz(z.id, 'wykres'))
+            .on('keydown', obsluzKlawisz)
+            .on('pointerenter focus', (e, z) => pokazDymek(z))
+            .on('pointerleave blur', () => { dymek.hidden = true; });
           return g;
         },
         (update) => update,
@@ -420,6 +519,18 @@ async function wykresZawodnikow() {
         .transition().duration(czas)
         .attr('x', (z) => x(z[stan.metryka]) + 4));
 
+    // Każdy słupek ma nazwę dla czytnika ekranu i stan „wciśnięty” (wybrany zawodnik)
+    grupaSlupkow.selectAll('g.slupek')
+      .attr('aria-label', (z) => `${z.imie} ${z.nazwisko}, ${z.druzyna}: ${metryka.format(z[stan.metryka])}`)
+      .attr('aria-pressed', (z) => String(z.id === stan.wybrany));
+    kolejnosc = dane.map((z) => z.id);
+    ustawTabindex();
+
+    // Tabela z danymi rankingu
+    wypelnijTabele(tabela, dane.map((z, i) => [`${i + 1}.`, `${z.imie} ${z.nazwisko}`, z.druzyna, metryka.format(z[stan.metryka])]),
+      `Ranking: ${metryka.nazwa}, ${NAZWY_POZYCJI[stan.pozycja]}`);
+    tabela.querySelector('thead th:last-child').textContent = metryka.nazwa[0].toUpperCase() + metryka.nazwa.slice(1);
+
     // Opis dla czytnika ekranu + komunikat aria-live po zmianie
     const lider = dane[0];
     const tekst = `Ranking: ${metryka.nazwa}, ${NAZWY_POZYCJI[stan.pozycja]} (${dane.length}). `
@@ -428,11 +539,54 @@ async function wykresZawodnikow() {
     status.textContent = tekst;
   }
 
+  /**
+   * „Roving tabindex”: tylko jeden słupek jest w kolejności klawisza Tab (wybrany albo pierwszy),
+   * po pozostałych chodzi się strzałkami. 20 osobnych przystanków Tab byłoby męczące.
+   */
+  function ustawTabindex() {
+    const aktywny = kolejnosc.includes(stan.wybrany) ? stan.wybrany : kolejnosc[0];
+    grupaSlupkow.selectAll('g.slupek').attr('tabindex', (z) => (z.id === aktywny ? 0 : -1));
+  }
+
+  function obsluzKlawisz(e, z) {
+    const i = kolejnosc.indexOf(z.id);
+    const cel = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: kolejnosc.length - 1 }[e.key];
+    if (e.key === 'Enter' || e.key === ' ') {
+      wybierz(z.id, 'wykres');
+    } else if (cel !== undefined) {
+      const id = kolejnosc[Math.max(0, Math.min(cel, kolejnosc.length - 1))];
+      grupaSlupkow.selectAll('g.slupek').attr('tabindex', (d) => (d.id === id ? 0 : -1))
+        .filter((d) => d.id === id).node().focus();
+    } else {
+      return;
+    }
+    e.preventDefault();
+  }
+
+  /** Dymek ze szczegółami zawodnika – przy najechaniu myszą i przy fokusie z klawiatury. */
+  function pokazDymek(z) {
+    const naglowek = document.createElement('strong');
+    naglowek.textContent = `${z.imie} ${z.nazwisko}`;
+    const linie = [
+      `${z.druzyna} · ${POZYCJA_ZAWODNIKA[z.pozycja] ?? z.pozycja} · ${z.mecze} ${odmiana(z.mecze, 'mecz', 'mecze', 'meczów')}`,
+      `${liczbaPL(z.pkt)} pkt · ${liczbaPL(z.zb)} zb · ${liczbaPL(z.as)} as`,
+      `z gry ${formatProcent(z.fg)} · za 3 ${formatProcent(z.tp)}`,
+    ].map((t) => Object.assign(document.createElement('span'), { className: 'dymek-wiersz', textContent: t }));
+    dymek.replaceChildren(naglowek, ...linie);
+    dymek.hidden = false;
+    dymek.style.left = 'auto';
+    dymek.style.right = '0.5rem';
+    dymek.style.top = `${y(z.id) + y.bandwidth() + 4}px`;
+  }
+
   /** Zaznacza zawodnika (kolor słupka) i – jeśli kliknięto na wykresie – powiadamia resztę strony. */
   function wybierz(id, zrodlo) {
     stan.wybrany = id;
-    grupaSlupkow.selectAll('g.slupek rect')
+    grupaSlupkow.selectAll('g.slupek')
+      .attr('aria-pressed', (z) => String(z.id === id))
+      .select('rect')
       .attr('fill', (z) => (z.id === id ? KOLOR_WYBRANEGO : KOLOR_SLUPKA));
+    ustawTabindex();
     if (zrodlo === 'wykres') {
       document.dispatchEvent(new CustomEvent(ZDARZENIE_ZAWODNIK, { detail: { id, zrodlo } }));
     }
@@ -485,6 +639,25 @@ function animujRysowanie(sciezki, czas) {
       .attr('stroke-dashoffset', 0)
       .on('end', function poKoncu() { d3.select(this).attr('stroke-dasharray', null); });
   });
+}
+
+/**
+ * Wypełnia tabelę danymi: pierwsza kolumna to nagłówek wiersza (th scope="row"), reszta to zwykłe komórki.
+ * Tabela jest alternatywą dla wykresu: czytnik ekranu czyta ją wiersz po wierszu, a każdy może sprawdzić liczby.
+ */
+function wypelnijTabele(tabela, wiersze, podpis) {
+  tabela.querySelector('caption').textContent = podpis;
+  tabela.querySelector('tbody').replaceChildren(...wiersze.map((komorki) => {
+    const tr = document.createElement('tr');
+    komorki.forEach((tekst, i) => {
+      const komorka = document.createElement(i === 0 ? 'th' : 'td');
+      if (i === 0) komorka.scope = 'row';
+      if (/^[+-]?\d/.test(tekst)) komorka.className = 'liczba'; // liczby wyrównujemy do prawej
+      komorka.textContent = tekst;
+      tr.append(komorka);
+    });
+    return tr;
+  }));
 }
 
 /**

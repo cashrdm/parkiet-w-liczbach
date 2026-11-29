@@ -133,8 +133,24 @@
 
       <figure class="wykres" id="wykres-sezon">
         <div class="wykres-obszar"></div>
+        <div class="wykres-dymek" hidden></div>
         <figcaption class="wykres-zrodlo">Źródło: NBA.com/stats.</figcaption>
       </figure>
+      <p class="wykres-podpowiedz" id="sezon-klawisze">
+        Najedź na wykres albo zaznacz go klawiszem Tab i użyj strzałek ← →, żeby zobaczyć bilans w danym dniu.
+      </p>
+      <details class="wykres-tabela">
+        <summary>Tabela z danymi wykresu</summary>
+        <div class="wykres-tabela-przewijana">
+          <table>
+            <caption></caption>
+            <thead>
+              <tr><th scope="col">Drużyna</th><th scope="col">Zwycięstwa przed okresem</th><th scope="col">Zwycięstwa na końcu okresu</th><th scope="col">Zwycięstwa w okresie</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
       <!-- Ogłoszenie dla czytnika ekranu po każdej zmianie (niewidoczne na ekranie) -->
       <p class="wykres-status" aria-live="polite"></p>
     </section>
@@ -168,8 +184,24 @@
 
       <figure class="wykres" id="wykres-zawodnicy">
         <div class="wykres-obszar"></div>
+        <div class="wykres-dymek" hidden></div>
         <figcaption class="wykres-zrodlo">Źródło: NBA.com/stats.</figcaption>
       </figure>
+      <p class="wykres-podpowiedz">
+        Klawiatura: Tab przechodzi do rankingu, strzałki ↑ ↓ – kolejny zawodnik, Enter – pokaż jego mapę rzutów.
+      </p>
+      <details class="wykres-tabela">
+        <summary>Tabela z danymi wykresu</summary>
+        <div class="wykres-tabela-przewijana">
+          <table>
+            <caption></caption>
+            <thead>
+              <tr><th scope="col">Miejsce</th><th scope="col">Zawodnik</th><th scope="col">Drużyna</th><th scope="col">Wartość</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
       <p class="wykres-status" aria-live="polite"></p>
 
       <!-- Miejsce na karty zawodników 3D (Łukasz) -->

@@ -238,3 +238,103 @@
   fill: #1a1a1a;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Dymki, kursor, fokus (D10) ---------- */
+.wykres {
+  position: relative;                   /* punkt odniesienia dla dymka */
+}
+
+.wykres-dymek {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 0.1rem;
+  max-width: 16rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--zaokraglenie);
+  background: rgb(26 26 26 / 0.92);
+  color: #ffffff;
+  font-size: 0.8rem;
+  pointer-events: none;                 /* dymek nie zabiera kursora wykresowi */
+}
+
+.wykres-dymek[hidden] {
+  display: none;
+}
+
+/* Kwadracik w kolorze linii drużyny przed jej wynikiem */
+.dymek-wiersz[style]::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+  background: var(--kolor-druzyny);
+}
+
+.wykres .kursor {
+  stroke: #1a1a1a;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.wykres .nakladka {
+  fill: transparent;
+  pointer-events: all;                  /* przezroczysty, ale łapie ruch myszy */
+}
+
+.wykres svg:focus-visible {
+  outline: 3px solid var(--kolor-akcent);
+  outline-offset: 2px;
+}
+
+.slupek:focus {
+  outline: none;
+}
+
+.slupek:focus-visible rect {
+  stroke: #1a1a1a;
+  stroke-width: 3;
+}
+
+.wykres-podpowiedz {
+  font-size: var(--rozmiar-maly);
+  color: var(--kolor-tekst-slaby);
+}
+
+/* ---------- Tabele z danymi ---------- */
+.wykres-tabela summary {
+  min-height: 2.75rem;
+  padding: var(--odstep-s) 0;
+  cursor: pointer;
+}
+
+.wykres-tabela-przewijana {
+  overflow-x: auto;                     /* szeroka tabela przewija się w poziomie na telefonie, a nie cała strona */
+}
+
+.wykres-tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--rozmiar-maly);
+  font-variant-numeric: tabular-nums;
+}
+
+.wykres-tabela caption {
+  padding-bottom: var(--odstep-xs);
+  text-align: left;
+  font-weight: 700;
+}
+
+.wykres-tabela th,
+.wykres-tabela td {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--kolor-obramowanie);
+  text-align: left;
+}
+
+.wykres-tabela .liczba {
+  text-align: right;                    /* liczby wyrównane do prawej – łatwiej porównać */
+}
