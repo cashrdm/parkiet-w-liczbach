@@ -464,7 +464,7 @@
         </li>
       </ul>
 
-      <details class="galeria-licencje">
+      <details class="galeria-licencje" id="licencje-zdjec">
         <summary>Autorzy i licencje zdjęć</summary>
         <p>Zdjęcia z Wikimedia Commons, przeskalowane i zapisane w formacie WebP (zmiana formatu i rozmiaru).</p>
         <ul>
@@ -507,7 +507,41 @@
     <!-- O PROJEKCIE · wszyscy -->
     <section id="o-projekcie" class="sekcja" aria-labelledby="o-projekcie-tytul">
       <h2 id="o-projekcie-tytul">O projekcie</h2>
-      <p>Źródła danych, licencje i autorzy.</p>
+      <p>
+        Projekt zaliczeniowy z przedmiotu „Interaktywna grafika i wizualizacja danych na stronach WWW” (AHNS Radom).
+        Strona jest niezależnym projektem studenckim i nie jest powiązana z NBA ani z żadną drużyną.
+      </p>
+
+      <h3>Autorzy</h3>
+      <ul class="o-projekcie-lista">
+        <li><strong>Łukasz Gębski</strong>: struktura strony, animacje, karty zawodników, galeria, responsywność i dostępność.</li>
+        <li><strong>Artur Sadkowski</strong>: dane NBA, wykresy D3, logo, ikony i infografika SVG.</li>
+        <li><strong>Cezary Strzelczyk</strong>: mapa rzutów w Canvas, odtwarzacz filmu z napisami, wdrożenie.</li>
+      </ul>
+
+      <h3>Źródła i licencje</h3>
+      <ul class="o-projekcie-lista">
+        <li>
+          <strong>Dane:</strong> <a href="https://www.nba.com/stats">NBA.com/stats</a>, sezon zasadniczy 2025/26,
+          stan na 24.11.2026 (20 najlepszych strzelców i wszystkie drużyny). Używamy wyłącznie liczb i skrótów nazw drużyn,
+          bez logotypów, zdjęć i nagrań NBA.
+        </li>
+        <li>
+          <strong>Film:</strong> „ČBF 3x3 Tour 22.6. Ústí nad Labem”, autor Honza Nový,
+          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>,
+          <a href="https://commons.wikimedia.org/wiki/File:%C4%8CBF_3x3_Tour_22.6._%C3%9Ast%C3%AD_nad_Labem.webm">Wikimedia Commons</a>.
+          Napisy, rozdziały i ścieżka akcji są nasze.
+        </li>
+        <li><strong>Zdjęcia:</strong> Wikimedia Commons; autorzy i licencje w <a href="#licencje-zdjec">liście pod galerią</a>.</li>
+        <li><strong>Biblioteka:</strong> <a href="https://d3js.org">D3.js</a> v7.9.0 (licencja ISC). Poza nią czysty HTML, CSS i JavaScript.</li>
+        <li><strong>Grafika:</strong> logo, ikony, infografika, wykresy i mapa rzutów są narysowane przez nas.</li>
+      </ul>
+
+      <h3>Narzędzia AI</h3>
+      <p>
+        Przy projekcie korzystaliśmy z asystenta AI (Claude). Szczegóły, w tym co dokładnie powstało z jego pomocą,
+        opisujemy w pliku README w <a href="https://github.com/cashrdm/parkiet-w-liczbach#wykorzystanie-narzędzi-ai">repozytorium</a>.
+      </p>
     </section>
   </main>
 

@@ -178,6 +178,14 @@ if (przelacznikRuchu) {
   systemBezRuchu.addEventListener('change', pokazStanRuchu);
 }
 
+// Link do zwiniętego <details> (np. „lista pod galerią” w sekcji „O projekcie”) rozwija go,
+// żeby po przewinięciu od razu było widać treść. Chrome robi to sam, Firefox nie.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  const cel = link && link.hash.length > 1 ? document.getElementById(link.hash.slice(1)) : null;
+  if (cel instanceof HTMLDetailsElement) cel.open = true;
+});
+
 // ======================================================================
 // Wejście sekcji przy przewijaniu
 // Sekcja poniżej ekranu startuje lekko przezroczysta i przesunięta w dół (klasa sekcja-wejscie w animacje.css),

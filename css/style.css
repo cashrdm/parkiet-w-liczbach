@@ -290,6 +290,16 @@ a {
   top: var(--odstep-m);
 }
 
+/* ---------- Sekcja „O projekcie” ---------- */
+.o-projekcie-lista {
+  max-width: var(--szerokosc-tekstu);
+  padding-left: 1.25rem;
+}
+
+.o-projekcie-lista li + li {
+  margin-top: var(--odstep-s);
+}
+
 /* ---------- Dostępność: fokus, pola wyboru, tekst dla czytnika ---------- */
 /* Jeden wyraźny obrys fokusu dla całej strony (WCAG 2.4.7). :focus-visible = tylko przy klawiaturze,
    kliknięcie myszą nie zostawia ramki. Kontrast obrysu z tłem: 5,2:1 (jasny), 8,3:1 (ciemny).
