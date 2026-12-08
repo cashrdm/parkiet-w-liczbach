@@ -32,7 +32,8 @@ if (odtwarzacz) {
 
   // ---------- Odtwórz / wstrzymaj ----------
   function przelaczOdtwarzanie() {
-    if (wideo.paused || wideo.ended) wideo.play();
+    // play() zwraca obietnicę – odrzuconą, gdy filmu nie da się odtworzyć (np. brak pliku); łapiemy ten błąd
+    if (wideo.paused || wideo.ended) wideo.play()?.catch((blad) => console.error('Nie udało się odtworzyć filmu', blad));
     else wideo.pause();
   }
 
@@ -237,6 +238,8 @@ if (odtwarzacz) {
 
   document.addEventListener('keydown', (e) => {
     if (!odtwarzacz.contains(e.target) && !aktywny) return; // odtwarzacz nieaktywny – klawisz nie dla nas
+    // Skróty z Ctrl/Alt/Cmd należą do przeglądarki (np. Ctrl+C kopiuje, Ctrl+F szuka) – nie przejmujemy ich
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const naPrzycisku = e.target.tagName === 'BUTTON';
     // Suwak głośności i lista prędkości mają własne, potrzebne działanie strzałek – tam ich nie przejmujemy.
     // Na przyciskach i na pasku postępu strzałki przewijają film o 5 s

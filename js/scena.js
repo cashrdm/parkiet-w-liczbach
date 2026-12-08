@@ -36,7 +36,8 @@ const CZAS_POJAWIANIA = 1500;
 const CZAS_SPADANIA = 300;
 const PROMIEN_RZUTU = 4; // w jednostkach boiska (0,4 stopy)
 
-// Wspólne zdarzenie z wykresem 2 (js/wykresy.js): detail = { id zawodnika, zrodlo: 'wykres' | 'scena' }
+// Wspólne zdarzenie z wykresem 2 (js/wykresy.js) i kartami 3D (js/karty.js):
+// detail = { id zawodnika, zrodlo: 'wykres' | 'scena' | 'karta' }
 const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
 
 // Dane zaczynamy wczytywać, gdy mapa jest ok. 600 px od ekranu – zdążą dojść, zanim użytkownik do niej przewinie
@@ -396,7 +397,12 @@ function wybierzZawodnika(id, { powiadom = true } = {}) {
  */
 async function poWyborzeNaWykresie(e) {
   if (e.detail.zrodlo === 'scena') return; // to nasze własne zdarzenie
-  await zaladujDane(); // kliknięto na wykresie, zanim mapa wczytała dane – wczytujemy teraz
+  try {
+    await zaladujDane(); // kliknięto na wykresie, zanim mapa wczytała dane – wczytujemy teraz
+  } catch (blad) {
+    pokazBladDanych(blad); // bez danych nie ma czego pokazać – komunikat zamiast błędu w konsoli
+    return;
+  }
   wybierzZawodnika(e.detail.id, { powiadom: false });
   document.getElementById('rzuty').scrollIntoView({ behavior: mniejRuchu() ? 'auto' : 'smooth' });
   canvas.focus({ preventScroll: true });
@@ -456,6 +462,7 @@ function wypelnijWybor() {
 // Skróty działają, gdy fokus jest na mapie (canvas ma tabindex="0"), więc nie kolidują
 // ze skrótami odtwarzacza ani galerii.
 function obsluzKlawisz(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // skróty przeglądarki (np. Alt+← = wstecz) zostawiamy jej
   if (e.key === 'ArrowLeft') zmienZawodnika(-1);
   else if (e.key === 'ArrowRight') zmienZawodnika(1);
   else if (e.key >= '0' && e.key <= '5') ustawKwarte(Number(e.key));

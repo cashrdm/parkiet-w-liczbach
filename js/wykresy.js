@@ -416,8 +416,8 @@ const liczbaPL = (v) => v.toLocaleString('pl-PL', { minimumFractionDigits: 1, ma
 
 /**
  * Wspólne zdarzenie „wybrano zawodnika”. Wysyła je wykres po kliknięciu słupka; nasłuchuje mapa rzutów (Czarek).
- * Mapa wysyła to samo zdarzenie, gdy zmieni zawodnika u siebie – wtedy wykres tylko podświetla słupek.
- * detail: { id: identyfikator zawodnika, zrodlo: 'wykres' | 'scena' }
+ * Mapa i karty 3D wysyłają to samo zdarzenie, gdy zawodnika wybrano u nich – wtedy wykres tylko podświetla słupek.
+ * detail: { id: identyfikator zawodnika, zrodlo: 'wykres' | 'scena' | 'karta' }
  */
 const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
 
