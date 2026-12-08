@@ -253,6 +253,7 @@ async function wykresSezonu() {
   svg.attr('tabindex', 0)
     .attr('aria-describedby', 'sezon-klawisze')
     .on('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return; // skróty przeglądarki (np. Alt+← = wstecz) zostawiamy jej
       const krok = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (krok) pokazKursor((dzienKursora ?? stan.do + (krok > 0 ? -1 : 1)) + krok, { zKlawiatury: true });
       else if (e.key === 'Home') pokazKursor(stan.od, { zKlawiatury: true });
@@ -416,8 +417,8 @@ const liczbaPL = (v) => v.toLocaleString('pl-PL', { minimumFractionDigits: 1, ma
 
 /**
  * Wspólne zdarzenie „wybrano zawodnika”. Wysyła je wykres po kliknięciu słupka; nasłuchuje mapa rzutów (Czarek).
- * Mapa wysyła to samo zdarzenie, gdy zmieni zawodnika u siebie – wtedy wykres tylko podświetla słupek.
- * detail: { id: identyfikator zawodnika, zrodlo: 'wykres' | 'scena' }
+ * Mapa i karty 3D wysyłają to samo zdarzenie, gdy zawodnika wybrano u nich – wtedy wykres tylko podświetla słupek.
+ * detail: { id: identyfikator zawodnika, zrodlo: 'wykres' | 'scena' | 'karta' }
  */
 const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
 
@@ -549,6 +550,7 @@ async function wykresZawodnikow() {
   }
 
   function obsluzKlawisz(e, z) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // skróty przeglądarki (np. Ctrl+Home = góra strony) zostawiamy jej
     const i = kolejnosc.indexOf(z.id);
     const cel = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: kolejnosc.length - 1 }[e.key];
     if (e.key === 'Enter' || e.key === ' ') {
@@ -592,7 +594,7 @@ async function wykresZawodnikow() {
     }
   }
 
-  // Inny moduł (mapa rzutów) wybrał zawodnika – tylko podświetlamy, bez ponownego wysyłania zdarzenia
+  // Inny moduł (mapa rzutów, karta 3D) wybrał zawodnika – tylko podświetlamy, bez ponownego wysyłania zdarzenia
   document.addEventListener(ZDARZENIE_ZAWODNIK, (e) => {
     if (e.detail.zrodlo !== 'wykres') wybierz(e.detail.id, e.detail.zrodlo);
   });

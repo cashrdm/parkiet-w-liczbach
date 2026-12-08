@@ -138,7 +138,8 @@ if (siatka && okno) {
       Home: () => zmienZdjecie(0, 'poprzednie'),
       End: () => zmienZdjecie(miniatury.length - 1, 'nastepne'),
     };
-    if (!akcje[e.key]) return;
+    // Skróty z Ctrl/Alt/Cmd należą do przeglądarki (np. Alt+← = wstecz) – nie przejmujemy ich
+    if (!akcje[e.key] || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault(); // np. Home nie przewija strony
     akcje[e.key]();
   });

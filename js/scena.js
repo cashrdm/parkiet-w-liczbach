@@ -36,7 +36,8 @@ const CZAS_POJAWIANIA = 1500;
 const CZAS_SPADANIA = 300;
 const PROMIEN_RZUTU = 4; // w jednostkach boiska (0,4 stopy)
 
-// Wspólne zdarzenie z wykresem 2 (js/wykresy.js): detail = { id zawodnika, zrodlo: 'wykres' | 'scena' }
+// Wspólne zdarzenie z wykresem 2 (js/wykresy.js) i kartami 3D (js/karty.js):
+// detail = { id zawodnika, zrodlo: 'wykres' | 'scena' | 'karta' }
 const ZDARZENIE_ZAWODNIK = 'zawodnik:wybrany';
 
 // Dane zaczynamy wczytywać, gdy mapa jest ok. 600 px od ekranu – zdążą dojść, zanim użytkownik do niej przewinie
@@ -391,12 +392,17 @@ function wybierzZawodnika(id, { powiadom = true } = {}) {
 }
 
 /**
- * Kliknięcie zawodnika na wykresie 2 → mapa pokazuje jego rzuty i przewija się do widoku.
+ * Kliknięcie zawodnika na wykresie 2 albo na karcie 3D → mapa pokazuje jego rzuty i przewija się do widoku.
  * Fokus przenosimy na mapę, żeby osoba z klawiaturą mogła od razu używać skrótów (← → 0–5 H).
  */
 async function poWyborzeNaWykresie(e) {
   if (e.detail.zrodlo === 'scena') return; // to nasze własne zdarzenie
-  await zaladujDane(); // kliknięto na wykresie, zanim mapa wczytała dane – wczytujemy teraz
+  try {
+    await zaladujDane(); // kliknięto, zanim mapa wczytała dane – wczytujemy teraz
+  } catch (blad) {
+    pokazBladDanych(blad); // bez danych nie ma czego pokazać – komunikat pod mapą zamiast nieobsłużonego błędu
+    return;
+  }
   wybierzZawodnika(e.detail.id, { powiadom: false });
   document.getElementById('rzuty').scrollIntoView({ behavior: mniejRuchu() ? 'auto' : 'smooth' });
   canvas.focus({ preventScroll: true });
@@ -456,6 +462,8 @@ function wypelnijWybor() {
 // Skróty działają, gdy fokus jest na mapie (canvas ma tabindex="0"), więc nie kolidują
 // ze skrótami odtwarzacza ani galerii.
 function obsluzKlawisz(e) {
+  // Skróty z Ctrl/Alt/Cmd należą do przeglądarki (Alt+← = wstecz, Ctrl+0 = zwykły rozmiar strony)
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowLeft') zmienZawodnika(-1);
   else if (e.key === 'ArrowRight') zmienZawodnika(1);
   else if (e.key >= '0' && e.key <= '5') ustawKwarte(Number(e.key));
