@@ -46,6 +46,10 @@ const MARGINES_WCZYTANIA = '600px 0px';
 // Heatmapa: pole 25 × 25 jednostek (2,5 × 2,5 stopy); pola z mniejszą liczbą rzutów pomijamy
 const BOK_POLA = 25;
 const MIN_PROB_POLA = 3;
+// Skala kolorów heatmapy (hsl): niebieski = niska skuteczność, czerwony = wysoka; te same wartości ma legenda w scena.css
+const ODCIEN_ZIMNY = 215;
+const ODCIEN_GORACY = 12;
+const NASYCENIE_SKALI = 85; // % na końcach skali
 
 const NAZWY_KWART = ['wszystkie kwarty', '1. kwarta', '2. kwarta', '3. kwarta', '4. kwarta', 'dogrywki'];
 
@@ -243,8 +247,11 @@ function rysujRzut(x, y, celny, postep, mnoznik = 1, alfa = 0.75) {
 }
 
 /**
- * Heatmapa: kolor pola = skuteczność (czerwony 30% → żółty → zielony 60%),
- * nieprzezroczystość = liczba prób (więcej rzutów = pewniejszy kolor).
+ * Heatmapa: kolor pola = skuteczność. Skala „zimno–gorąco”, jak na mapach rzutów w transmisjach:
+ * niebieski (30% i mniej) → szary (45%) → czerwony (60% i więcej). Odcień jest tylko jeden z dwóch,
+ * a zmienia się nasycenie – im dalej od środka skali, tym żywszy kolor.
+ * Nie używamy pary czerwony–zielony: osoby z zaburzeniem widzenia barw jej nie rozróżniają.
+ * Nieprzezroczystość = liczba prób (więcej rzutów = pewniejszy kolor).
  * postep 0…1 – pola pojawiają się stopniowo, tak jak rzuty.
  */
 function rysujHeatmape(postep) {
@@ -253,7 +260,9 @@ function rysujHeatmape(postep) {
 
     const skutecznosc = pole.celne / pole.proby;
     const t = Math.min(1, Math.max(0, (skutecznosc - 0.3) / 0.3)); // 30% → 0, 60% → 1
-    ctx.fillStyle = `hsl(${Math.round(t * 120)} 75% 42%)`;          // odcień 0 = czerwony, 120 = zielony
+    const odcien = t < 0.5 ? ODCIEN_ZIMNY : ODCIEN_GORACY;
+    const nasycenie = Math.round(Math.abs(t - 0.5) * 2 * NASYCENIE_SKALI); // środek skali = 0 (szary), końce = pełne
+    ctx.fillStyle = `hsl(${odcien} ${nasycenie}% 45%)`;
     ctx.globalAlpha = (0.35 + 0.6 * Math.min(1, pole.proby / 20)) * postep;
     ctx.fillRect(
       BOISKO.lewo + pole.kolumna * BOK_POLA + 1,

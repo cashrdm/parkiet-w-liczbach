@@ -115,7 +115,7 @@
   display: none;
 }
 
-/* Skala kolorów heatmapy – ten sam przedział co w scena.js (hsl 0 → 120) */
+/* Skala kolorów heatmapy – te same wartości co w scena.js: niebieski → szary → czerwony */
 .scena-skala {
   display: inline-block;
   width: 6rem;
@@ -123,5 +123,5 @@
   margin: 0 0.25rem;
   vertical-align: middle;
   border-radius: 2px;
-  background: linear-gradient(to right, hsl(0 75% 42%), hsl(60 75% 42%), hsl(120 75% 42%));
+  background: linear-gradient(to right, hsl(215 85% 45%), hsl(215 0% 45%), hsl(12 85% 45%));
 }
