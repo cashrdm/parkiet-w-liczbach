@@ -23,7 +23,7 @@ i zawodników bez przekopywania się przez tabele statystyk.
 | W6 Galeria | sekcja „Galeria” | `js/galeria.js`, `css/galeria.css` | `<dialog>`, klawiatura, Pointer Events (gest przesunięcia), View Transitions API z zapasową animacją @keyframes, WebP + `loading="lazy"` |
 | W7 Responsywność i dostępność | cała aplikacja | `css/style.css` i style modułów | mobile-first, `clamp()`, przyklejony nagłówek od 1024 px, link „Pomiń do treści”, `aria-current`, motyw jasny/ciemny, `:focus-visible`, `aria-live`, kontrast ≥ 4,5:1, ograniczenie ruchu, skróty klawiszowe bez przejmowania kombinacji przeglądarki (Ctrl, Alt, Cmd) |
 | W8 Jakość kodu | repozytorium | `js/config.js`, `js/dane.js` | moduły ES (osobny plik na moduł), wspólna konfiguracja i dane, `CustomEvent` zamiast zależności między modułami, komentarze, Conventional Commits |
-| W9 Wdrożenie | GitHub Pages | `.nojekyll` | ścieżki względne, wersja do oceny oznaczona tagiem `v1.0` |
+| W9 Wdrożenie | GitHub Pages | `.nojekyll` | ścieżki względne, wersja do oceny oznaczona tagiem `v1.1` (`v1.0` to stan z 29.11.2026, przed ostatnimi poprawkami) |
 
 ## Struktura plików
 Struktura zgodna z zalecaną w instrukcji, z dwiema świadomymi zmianami:
@@ -99,7 +99,7 @@ a **zdjęcia i film** to prawdziwe materiały z Wikimedia Commons na wolnych lic
 Za cały kod odpowiadamy sami: każdy umie wyjaśnić i zmienić swoją część.
 
 ## Wyniki Lighthouse
-Pomiar 29.11.2026 na wersji wdrożonej (https://cashrdm.github.io/parkiet-w-liczbach/), po końcowym audycie,
+Pomiar 08.12.2026 na wersji wdrożonej (https://cashrdm.github.io/parkiet-w-liczbach/), po ostatnich poprawkach,
 Lighthouse 12.8.2, Chrome bez rozszerzeń.
 
 | Tryb | Performance | Accessibility | Best Practices | SEO |
@@ -107,7 +107,7 @@ Lighthouse 12.8.2, Chrome bez rozszerzeń.
 | Telefon (emulacja, wolniejsza sieć i CPU) | 98 | 100 | 100 | 100 |
 | Komputer | 100 | 100 | 100 | 100 |
 
-Najważniejsze wskaźniki (telefon / komputer): First Contentful Paint 1,3 s / 0,3 s, Largest Contentful Paint 2,3 s / 0,5 s,
+Najważniejsze wskaźniki (telefon / komputer): First Contentful Paint 1,2 s / 0,3 s, Largest Contentful Paint 2,2 s / 0,5 s,
 Total Blocking Time 0 ms / 0 ms, Cumulative Layout Shift 0 / 0. Pełne raporty: [`docs/lighthouse/telefon.html`](docs/lighthouse/telefon.html)
 i [`docs/lighthouse/komputer.html`](docs/lighthouse/komputer.html) (pobierz i otwórz w przeglądarce).
 
@@ -115,9 +115,11 @@ Co pomaga: brak frameworków, moduły ES ładowane bez blokowania, dane mapy rzu
 do mapy, zdjęcia i obraz startowy filmu w WebP z `width`/`height` i `loading="lazy"`, miejsce na karty liderów
 zarezerwowane przed wczytaniem danych (brak przesunięć układu), animacje tylko na `transform` i `opacity`.
 
-Pierwszy pomiar tego samego dnia dał 97 (telefon) i 98 (komputer) w Performance. Audyt wskazał dwie rzeczy, które
+Pierwszy pomiar (29.11.2026) dał 97 (telefon) i 98 (komputer) w Performance. Audyt wskazał dwie rzeczy, które
 poprawiliśmy: obraz startowy filmu był w JPG (zamiana na WebP: 76 KB zamiast 123 KB), a wczytanie danych przesuwało
-infografikę w sekcji Start (CLS 0,106 → 0).
+infografikę w sekcji Start (CLS 0,106 → 0). Po tych zmianach wyniki były takie jak w tabeli.
+Pomiar powtórzyliśmy 08.12.2026 po poprawkach z przeglądu kodu (skróty klawiszowe, obsługa błędów, skala kolorów heatmapy):
+oceny w czterech kategoriach się nie zmieniły.
 
 Czego świadomie nie poprawiamy (sugestie Lighthouse): czas przechowywania plików w pamięci podręcznej ustawia
 GitHub Pages, a plików CSS/JS nie minifikujemy, żeby kod był czytelny na obronie.
